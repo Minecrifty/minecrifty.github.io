@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "JlSkYHDI32o",
+      "title": "si pasa #minecraft #bestminecraftclips #viral #minecraftmemes #fyp #humor #funny #minecraftjava",
+      "published": "2026-11-28"
+    },
+    {
       "id": "LzCe_eA2Fiw",
       "title": "Mi bro #minecraft #viral #bestminecraftclips #minecraftmemes #shorts #viral #video",
       "published": "2026-11-27"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "RkNsbPdktTo",
       "title": "like si tu igual #minecraft #bestminecraftclips #viral #memes #humor #fyp #shorts #funny",
       "published": "2026-10-21"
-    },
-    {
-      "id": "tlrFMSpW_ls",
-      "title": "pobre golem #minecraft #bestminecraftclips #memes #humor #viral #fyp #shorts #viralvideo",
-      "published": "2026-10-19"
     }
   ]
 };
