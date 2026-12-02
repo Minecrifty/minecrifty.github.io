@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "0bjwwBIrTtU",
+      "title": "eres ordeñado? #minecraft #viral #bestminecraftclips #minecraftmemes #memes #funny #fyp #shorts",
+      "published": "2026-12-02"
+    },
+    {
       "id": "JlSkYHDI32o",
       "title": "si pasa #minecraft #bestminecraftclips #viral #minecraftmemes #fyp #humor #funny #minecraftjava",
       "published": "2026-11-28"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "ciW8vuhwD5A",
       "title": "que probabilidad había #minecraft #bestminecraftclips #memes #humor #viral #shorts #fyp #viralvideo",
       "published": "2026-10-23"
-    },
-    {
-      "id": "RkNsbPdktTo",
-      "title": "like si tu igual #minecraft #bestminecraftclips #viral #memes #humor #fyp #shorts #funny",
-      "published": "2026-10-21"
     }
   ]
 };
