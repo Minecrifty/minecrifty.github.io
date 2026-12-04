@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "fiDBjmBPvq8",
+      "title": "Suerte? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #memes #shorts",
+      "published": "2026-12-04"
+    },
+    {
       "id": "0bjwwBIrTtU",
       "title": "eres ordeñado? #minecraft #viral #bestminecraftclips #minecraftmemes #memes #funny #fyp #shorts",
       "published": "2026-12-02"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "pBV8qfqVN-4",
       "title": "no se construir #minecraft #memes #bestminecraftclips #humor #viral #fyp #shorts #viralvideo",
       "published": "2026-10-24"
-    },
-    {
-      "id": "ciW8vuhwD5A",
-      "title": "que probabilidad había #minecraft #bestminecraftclips #memes #humor #viral #shorts #fyp #viralvideo",
-      "published": "2026-10-23"
     }
   ]
 };
