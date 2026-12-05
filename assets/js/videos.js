@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "HPOaCrRhbcw",
+      "title": "Cual es? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #funny #memes #shorts",
+      "published": "2026-12-05"
+    },
+    {
       "id": "fiDBjmBPvq8",
       "title": "Suerte? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #memes #shorts",
       "published": "2026-12-04"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "T9Rgz6r6kJY",
       "title": "NO MIRES LOS COMENTARIOS 💀 #minecraft #bestminecraftclips #memes #humor #viral #fyp #shorts #funny",
       "published": "2026-10-31"
-    },
-    {
-      "id": "pBV8qfqVN-4",
-      "title": "no se construir #minecraft #memes #bestminecraftclips #humor #viral #fyp #shorts #viralvideo",
-      "published": "2026-10-24"
     }
   ]
 };
