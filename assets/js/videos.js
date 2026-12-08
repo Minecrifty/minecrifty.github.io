@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "diA5XTAKzjo",
+      "title": "Lealtad #minecraft #viral #bestminecraftclips #humor #shorts #memes #viralvideo",
+      "published": "2026-12-08"
+    },
+    {
       "id": "HPOaCrRhbcw",
       "title": "Cual es? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #funny #memes #shorts",
       "published": "2026-12-05"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "3pr6Gmsq3Fg",
       "title": "necesito carbon #minecraft #minecraftbedrock #bestminecraftclips #minecraftmemes #viral #memes #fyp",
       "published": "2026-11-04"
-    },
-    {
-      "id": "T9Rgz6r6kJY",
-      "title": "NO MIRES LOS COMENTARIOS 💀 #minecraft #bestminecraftclips #memes #humor #viral #fyp #shorts #funny",
-      "published": "2026-10-31"
     }
   ]
 };
