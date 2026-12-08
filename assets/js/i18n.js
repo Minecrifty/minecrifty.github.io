@@ -261,7 +261,7 @@ window.I18N = {
     "ttt.comp.board.d": "El tablero es el componente principal que conforma el addon ya que este es el que guarda la información y genera el tablero de forma automática.",
     "ttt.comp.board.f": "Funciones: representación visual del tablero, control de turnos, validación de movimientos, detección de combinaciones ganadoras o empates, administración del estado de la partida.",
     "ttt.comp.button.t": "Botón",
-    "ttt.comp.button.d": "La funcion del tablero es integrar a los jugadores que lo precionen",
+    "ttt.comp.button.d": "La funcion del boton es asignar a los dos primeros jugadores que lo presionen al tablero al cual ese boton esté conectado y no aceptar a maas de dos jugadores y saber cuando poder iniciar la partida si los dos jugadoes estan listos",
     "ttt.comp.panel.t": "Panel de control",
     "ttt.comp.panel.d": "El panel de control es el ítem que da las herramientas administrativas del juego. Desde su interfaz es posible acceder y gestionar distintos elementos del sistema. Tiene varias secciones disponibles:",
     "ttt.comp.panel.1l": "Juego:",
