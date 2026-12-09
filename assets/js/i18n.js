@@ -254,9 +254,6 @@ window.I18N = {
     "ttt.compat.type.l": "Tipo de addon",
     "ttt.compat.version.l": "Última versión del addon",
     "ttt.comp.h": "Componentes del addon",
-     // -------------------
-     // -------------------
-     // -------------------
     "ttt.comp.board.t": "Tablero",
     "ttt.comp.board.d": "El tablero es el componente principal que conforma el addon ya que este es el que guarda la información y genera el tablero de forma automática.",
     "ttt.comp.board.f": "Funciones: representación visual del tablero, control de turnos, validación de movimientos, detección de combinaciones ganadoras o empates, administración del estado de la partida.",
@@ -287,7 +284,7 @@ window.I18N = {
     "ttt.mode.advanced": "Avanzado",
     "ttt.mode.classic.d": "Dos jugadores se turnan para colocar sus fichas en una cuadrícula de 3x3. Gana el primero que consiga alinear 3 de sus fichas en línea recta.",
     "ttt.mode.hybrid.d": "Inicia con las reglas del modo clásico y, tras ocurrir X empates (definidos en la configuración del admin), se activa automáticamente el modo avanzado.",
-    "ttt.mode.advanced.d": "Cada jugador coloca hasta 3 fichas (una por turno) y, a partir de la tercera, solo puede mover su ficha más antigua a una casilla vacía. (La ficha proxima a desaparecer es indicada con un parpadeo)",
+    "ttt.mode.advanced.d": "Cada jugador coloca hasta 3 fichas (una por turno) y, a partir de la tercera, solo puede mover su ficha más antigua a una casilla vacía.",
     "ttt.gallery.h": "Imágenes",
     "ttt.board.alt": "Modelo de la entidad Tablero",
     "ttt.button.alt": "Modelo del Botón",
