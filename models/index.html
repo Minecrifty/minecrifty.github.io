@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=8">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=8">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=8">
-<link rel="stylesheet" href="../assets/css/style.css?v=29">
+<link rel="stylesheet" href="../assets/css/style.css?v=30">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -65,13 +65,49 @@
   </header>
   <section class="section" style="padding-top:clamp(2rem,4vw,3rem)">
     <div class="container">
-      <!-- Para agregar un modelo: copia un bloque .media, cambia el archivo en assets/img/models/ y su texto alternativo
-           (agrega la clave en ES y EN dentro de i18n.js y usa data-i18n-attr="alt:clave"). -->
-      <div class="gallery" data-stagger data-lightbox>
-        <div class="media gallery-item is-contain reveal"><img src="../assets/img/tictactoe/tablero.webp" alt="Modelo del tablero de TicTacToe" data-i18n-attr="alt:models.m1" width="756" height="621" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
-        <div class="media gallery-item is-contain reveal"><img src="../assets/img/tictactoe/boton.webp" alt="Modelo del botón de TicTacToe" data-i18n-attr="alt:models.m2" width="1000" height="1506" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
-        <div class="media gallery-item is-contain reveal"><img src="../assets/img/tictactoe/panel.webp" alt="Modelo del panel de control de TicTacToe" data-i18n-attr="alt:models.m3" width="1080" height="953" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
-        <div class="media gallery-item is-contain reveal"><img src="../assets/img/tictactoe/galeria-6.webp" alt="Modelos y fichas de TicTacToe" data-i18n-attr="alt:models.m4" width="1400" height="788" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
+      <!-- Para agregar un modelo: copia un bloque .feature (alterna la clase is-flip para cambiar de lado),
+           cambia la imagen, y agrega las claves models.mN, models.mN.t y models.mN.d en ES y EN dentro de i18n.js. -->
+      <div class="feature-list" data-lightbox>
+        <div class="feature reveal">
+          <div class="feature-art from-left">
+            <img src="../assets/img/tictactoe/tablero.webp" alt="Modelo de la entidad Tablero" data-i18n-attr="alt:models.m1" width="756" height="621" loading="lazy" decoding="async">
+          </div>
+          <div class="feature-text">
+            <p class="tag mono"><span>01</span> · <span data-i18n="models.tag.ttt">Addon TicTacToe</span></p>
+            <h3 data-i18n="models.m1.t">Tablero</h3>
+            <p class="prose" data-i18n="models.m1.d">Es el modelo del tablero físico de TicTacToe: una base de 5x5 bloques de la que 9 son las casillas donde se colocan las fichas.</p>
+          </div>
+        </div>
+        <div class="feature is-flip reveal">
+          <div class="feature-art from-right">
+            <img src="../assets/img/tictactoe/boton.webp" alt="Modelo del Botón" data-i18n-attr="alt:models.m2" width="1000" height="1506" loading="lazy" decoding="async">
+          </div>
+          <div class="feature-text">
+            <p class="tag mono"><span>02</span> · <span data-i18n="models.tag.ttt">Addon TicTacToe</span></p>
+            <h3 data-i18n="models.m2.t">Botón</h3>
+            <p class="prose" data-i18n="models.m2.d">Es el modelo del botón que asigna a los jugadores a un tablero y avisa cuando ambos están listos para iniciar la partida.</p>
+          </div>
+        </div>
+        <div class="feature reveal">
+          <div class="feature-art from-left">
+            <img src="../assets/img/tictactoe/panel.webp" alt="Modelo del Panel de control" data-i18n-attr="alt:models.m3" width="1080" height="953" loading="lazy" decoding="async">
+          </div>
+          <div class="feature-text">
+            <p class="tag mono"><span>03</span> · <span data-i18n="models.tag.ttt">Addon TicTacToe</span></p>
+            <h3 data-i18n="models.m3.t">Panel de control</h3>
+            <p class="prose" data-i18n="models.m3.d">Es el modelo del ítem de administración con el que se configuran el juego, los tableros y los jugadores conectados.</p>
+          </div>
+        </div>
+        <div class="feature is-flip reveal">
+          <div class="feature-art from-right">
+            <img src="../assets/img/tictactoe/galeria-6.webp" alt="Modelos y fichas de TicTacToe" data-i18n-attr="alt:models.m4" width="1400" height="788" loading="lazy" decoding="async">
+          </div>
+          <div class="feature-text">
+            <p class="tag mono"><span>04</span> · <span data-i18n="models.tag.ttt">Addon TicTacToe</span></p>
+            <h3 data-i18n="models.m4.t">Fichas y otros modelos</h3>
+            <p class="prose" data-i18n="models.m4.d">Las fichas y demás modelos del addon, hechos para interactuar con el tablero.</p>
+          </div>
+        </div>
       </div>
       <p class="prose reveal" style="margin-top:2rem" data-i18n="models.more">Más modelos próximamente.</p>
     </div>
@@ -90,12 +126,12 @@
   </div>
 </footer>
 </div>
-<script src="../assets/js/config.js?v=24"></script>
-<script src="../assets/js/videos.js?v=24"></script>
-<script src="../assets/js/i18n.js?v=24"></script>
-<script src="../assets/js/main.js?v=24"></script>
-<script src="../assets/js/char.js?v=24"></script>
-<script src="../assets/js/auth.js?v=24"></script>
-<script src="../assets/js/profile.js?v=24"></script>
+<script src="../assets/js/config.js?v=25"></script>
+<script src="../assets/js/videos.js?v=25"></script>
+<script src="../assets/js/i18n.js?v=25"></script>
+<script src="../assets/js/main.js?v=25"></script>
+<script src="../assets/js/char.js?v=25"></script>
+<script src="../assets/js/auth.js?v=25"></script>
+<script src="../assets/js/profile.js?v=25"></script>
 </body>
 </html>

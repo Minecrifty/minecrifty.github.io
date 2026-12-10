@@ -351,7 +351,17 @@ window.I18N = {
     "models.m1": "Modelo del tablero de TicTacToe",
     "models.m2": "Modelo del botón de TicTacToe",
     "models.m3": "Modelo del panel de control de TicTacToe",
-    "models.m4": "Modelos y fichas de TicTacToe"
+    "models.m4": "Modelos y fichas de TicTacToe",
+    "menu.models.sub": "Modelos 3D que he hecho",
+    "models.tag.ttt": "Addon TicTacToe",
+    "models.m1.t": "Tablero",
+    "models.m1.d": "Es el modelo del tablero físico de TicTacToe: una base de 5x5 bloques de la que 9 son las casillas donde se colocan las fichas.",
+    "models.m2.t": "Botón",
+    "models.m2.d": "Es el modelo del botón que asigna a los jugadores a un tablero y avisa cuando ambos están listos para iniciar la partida.",
+    "models.m3.t": "Panel de control",
+    "models.m3.d": "Es el modelo del ítem de administración con el que se configuran el juego, los tableros y los jugadores conectados.",
+    "models.m4.t": "Fichas y otros modelos",
+    "models.m4.d": "Las fichas y demás modelos del addon, hechos para interactuar con el tablero."
   },
   "en": {
     "skip": "Skip to content",
@@ -703,6 +713,16 @@ window.I18N = {
     "models.m1": "TicTacToe board model",
     "models.m2": "TicTacToe button model",
     "models.m3": "TicTacToe control panel model",
-    "models.m4": "TicTacToe models and pieces"
+    "models.m4": "TicTacToe models and pieces",
+    "menu.models.sub": "3D models I've made",
+    "models.tag.ttt": "TicTacToe addon",
+    "models.m1.t": "Board",
+    "models.m1.d": "The model of the physical TicTacToe board: a 5x5-block base of which 9 blocks are the cells where the pieces are placed.",
+    "models.m2.t": "Button",
+    "models.m2.d": "The model of the button that assigns players to a board and signals when both are ready to start the match.",
+    "models.m3.t": "Control panel",
+    "models.m3.d": "The model of the administration item used to configure the game, the boards and the connected players.",
+    "models.m4.t": "Pieces and other models",
+    "models.m4.d": "The pieces and other models of the addon, made to interact with the board."
   }
 };
