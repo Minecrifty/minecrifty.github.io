@@ -786,3 +786,18 @@ html.lb-open { overflow: hidden; }
 .about-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
 .about-tags li { padding: 0.3rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--bg-2); font-size: 0.78rem; letter-spacing: 0.06em; }
 @media (max-width: 760px) { .about { grid-template-columns: 1fr; } .about-media { max-width: none; } }
+
+/* ---------- Modelos: cuadrícula de 4 por fila ---------- */
+.model-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.model-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--bevel); overflow: hidden; transition: border-color 0.25s, transform 0.3s var(--ease); }
+.model-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.model-card .feature-art { min-height: 0; aspect-ratio: 1 / 1; overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 1rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.model-card .feature-art img { width: 100%; height: 100%; max-height: none; max-width: 100%; object-fit: contain; animation: none; }
+.model-card .feature-art:hover img { transform: scale(1.05); }
+.model-body { display: grid; gap: 0.4rem; align-content: start; padding: 1rem 1.1rem 1.25rem; }
+.model-body .tag { font-size: 0.72rem; color: var(--accent-text); }
+.model-body h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.model-body .prose { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+@media (max-width: 1000px) { .model-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .model-grid { grid-template-columns: 1fr; } }
