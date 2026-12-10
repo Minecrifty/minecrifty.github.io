@@ -341,7 +341,17 @@ window.I18N = {
     "ttt.dl.btn": "Descargar addon",
     "ttt.dl.login": "Necesitas iniciar sesión para descargar el addon.",
     "ttt.dl.ready": "Sesión iniciada. Ya puedes descargar el addon.",
-    "auth.dl": "Inicia sesión para descargar el addon."
+    "auth.dl": "Inicia sesión para descargar el addon.",
+    "nav.models": "Modelos",
+    "meta.models.title": "Modelos — Minecrifty",
+    "meta.models.desc": "Modelos 3D de Minecraft Bedrock hechos por Minecrifty.",
+    "models.h1": "Modelos",
+    "models.lead": "Los modelos 3D que he hecho para Minecraft Bedrock.",
+    "models.more": "Más modelos próximamente.",
+    "models.m1": "Modelo del tablero de TicTacToe",
+    "models.m2": "Modelo del botón de TicTacToe",
+    "models.m3": "Modelo del panel de control de TicTacToe",
+    "models.m4": "Modelos y fichas de TicTacToe"
   },
   "en": {
     "skip": "Skip to content",
@@ -683,6 +693,16 @@ window.I18N = {
     "ttt.dl.btn": "Download addon",
     "ttt.dl.login": "You need to log in to download the addon.",
     "ttt.dl.ready": "You're logged in. You can download the addon now.",
-    "auth.dl": "Log in to download the addon."
+    "auth.dl": "Log in to download the addon.",
+    "nav.models": "Models",
+    "meta.models.title": "Models — Minecrifty",
+    "meta.models.desc": "3D models for Minecraft Bedrock made by Minecrifty.",
+    "models.h1": "Models",
+    "models.lead": "The 3D models I've made for Minecraft Bedrock.",
+    "models.more": "More models coming soon.",
+    "models.m1": "TicTacToe board model",
+    "models.m2": "TicTacToe button model",
+    "models.m3": "TicTacToe control panel model",
+    "models.m4": "TicTacToe models and pieces"
   }
 };

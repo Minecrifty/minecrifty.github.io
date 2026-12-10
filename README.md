@@ -8,6 +8,7 @@ Sitio personal de Minecrifty. HTML, CSS y JavaScript puros, sin dependencias ni 
 index.html                     Inicio (/)
 youtube/index.html             YouTube (/youtube/)
 projects/index.html            Catálogo de proyectos (/projects/)
+models/index.html              Modelos (/models/)
 projects/tictactoe/index.html  Detalle de TicTacToe (/projects/tictactoe/)
 404.html                       Página de error
 supabase/setup.sql             Tablas, reglas y almacenamiento de Supabase (se ejecuta una vez)
