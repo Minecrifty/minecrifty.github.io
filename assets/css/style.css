@@ -604,8 +604,9 @@ html.lb-open { overflow: hidden; }
 @media (max-width: 700px) { .head-events::before { background-size: auto 190%; background-position: 50% 61%; } .head-events .lead { max-width: none; } .head-events::after { background: linear-gradient(180deg, rgba(16,16,20,.7), rgba(16,16,20,.45) 60%, var(--bg)); } }
 
 /* Cabecera de YouTube: banner del canal oscurecido */
-.head-yt::before { opacity: 1; background: var(--bg) url("../img/yt-bg.webp") center / cover no-repeat; }
-.head-yt::after { background: linear-gradient(90deg, rgba(16,16,20,.88), rgba(16,16,20,.7) 55%, rgba(16,16,20,.8)), linear-gradient(180deg, transparent 60%, var(--bg)); }
+.head-yt::before { opacity: 1; background: var(--bg) url("../img/yt-bg.webp") 50% 62% / cover no-repeat; }
+.head-yt::after { background: linear-gradient(90deg, rgba(16,16,20,.74), rgba(16,16,20,.38) 50%, rgba(16,16,20,.1)), linear-gradient(180deg, rgba(16,16,20,.12), transparent 45%, var(--bg)); }
+@media (max-width: 700px) { .head-yt::after { background: linear-gradient(180deg, rgba(16,16,20,.62), rgba(16,16,20,.45) 60%, var(--bg)); } }
 .head-yt h1, .head-yt .lead { text-shadow: 0 2px 18px rgba(0,0,0,.7); }
 
 /* Marco para la imagen del addon (solo en la página de TicTacToe) */
