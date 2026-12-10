@@ -64,11 +64,6 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
-      "id": "SNUYBGQj_js",
-      "title": "Amoooooor 🗣️🔥 #minecraft #bestminecraftclips #viral #shorts #california #humor #memes",
-      "published": "2026-12-09"
-    },
-    {
       "id": "diA5XTAKzjo",
       "title": "Lealtad #minecraft #viral #bestminecraftclips #humor #shorts #memes #viralvideo",
       "published": "2026-12-08"
@@ -122,6 +117,11 @@ window.SITE_VIDEOS = {
       "id": "E7t0g_7BZLY",
       "title": "Bye #minecraft #minecraftbedrock #bestminecraftclips #viral #minecraftmemes #fyp #shorts",
       "published": "2026-11-07"
+    },
+    {
+      "id": "3pr6Gmsq3Fg",
+      "title": "necesito carbon #minecraft #minecraftbedrock #bestminecraftclips #minecraftmemes #viral #memes #fyp",
+      "published": "2026-11-04"
     }
   ]
 };
