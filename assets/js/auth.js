@@ -463,6 +463,7 @@
     // Mientras no se sabe si la sesión sigue activa, se usa lo guardado para evitar el parpadeo
     var active = !!user || (!resolved && !!hint && configured);
     document.documentElement.classList.toggle("has-user", active);
+    updateDownloadNotes(active);
     if (!menu) return;
     menu.hidden = !active;   // no depende solo del CSS: sin sesión el círculo nunca se muestra
     var name = displayName();
@@ -472,6 +473,45 @@
     menu.querySelector(".user-pop-email").textContent = (user && user.email) || "";
     if (!active) togglePop(false);
   }
+
+  /* ---------------- Descargas (requieren sesión) ----------------
+     Un enlace con data-download solo se abre con la sesión iniciada; si no, se abre el panel de acceso.
+     Ojo: esto es una guía para el usuario, no una protección. Para proteger el archivo de verdad hay que
+     servirlo desde un bucket privado de Supabase (URL firmada). */
+  function updateDownloadNotes(active) {
+    document.querySelectorAll("[data-dl-note]").forEach(function (n) {
+      var key = active ? "ttt.dl.ready" : "ttt.dl.login";
+      n.setAttribute("data-i18n", key);
+      n.textContent = t(key);
+    });
+  }
+
+  function askLoginForDownload() {
+    openModal("login");
+    if (configured) showMsg(t("auth.dl"));
+  }
+
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest("[data-download]");
+    if (!link || user) return;          // con sesión, el enlace se abre con normalidad
+    e.preventDefault();
+    // La sesión guardada aún se está restaurando: se espera un momento antes de pedir que inicie sesión
+    if (!resolved && configured && (hint || hasStoredSession())) {
+      var done = false;
+      var finish = function () {
+        if (done) return;
+        done = true;
+        document.removeEventListener("authchange", finish);
+        if (user) window.open(link.href, "_blank", "noopener");
+        else askLoginForDownload();
+      };
+      document.addEventListener("authchange", finish);
+      setTimeout(finish, 4000);
+      loadSdk().catch(finish);
+      return;
+    }
+    askLoginForDownload();
+  });
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-auth]");

@@ -51,6 +51,10 @@ Las cuentas, los perfiles y los archivos (foto y skin) viven en Supabase (plan g
 
 Datos que guarda cada perfil: nombre de usuario, URL de la foto, nametag de Minecraft Bedrock y URL de la skin.
 
+## Botón de descarga (TicTacToe)
+
+En `projects/tictactoe/index.html`, el enlace con `data-download="tictactoe"` solo se abre con la sesión iniciada; si no hay sesión, abre el panel de "Iniciar sesión". Por ahora apunta al canal de YouTube: cuando tengas el enlace real, cambia únicamente su `href`. Es una guía para el usuario, no una protección: para proteger el archivo de verdad, sírvelo desde un bucket privado de Supabase con URL firmada.
+
 ## Idiomas
 
 El texto en español está escrito directamente en el HTML (funciona sin JavaScript y mejora el SEO). El inglés se aplica con `i18n.js`. La preferencia se guarda en el navegador; la primera visita usa el idioma del navegador. También funciona `?lang=en` o `?lang=es`.
