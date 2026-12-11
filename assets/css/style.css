@@ -603,6 +603,12 @@ html.lb-open { overflow: hidden; }
 .head-events .lead { max-width: 26rem; }
 @media (max-width: 700px) { .head-events::before { background-size: auto 190%; background-position: 50% 61%; } .head-events .lead { max-width: none; } .head-events::after { background: linear-gradient(180deg, rgba(16,16,20,.7), rgba(16,16,20,.45) 60%, var(--bg)); } }
 
+/* Cabecera de Modelos: captura de Blockbench con los modelos recientes; el texto queda a la izquierda sobre la parte vacía */
+.head-models::before { opacity: 1; background: var(--bg) url("../img/models-bg.webp") 50% 50% / cover no-repeat; }
+.head-models::after { background: linear-gradient(90deg, rgba(16,16,20,.94), rgba(16,16,20,.82) 38%, rgba(16,16,20,.35) 62%, rgba(16,16,20,.45)), linear-gradient(180deg, rgba(16,16,20,.15), transparent 40%, transparent 60%, var(--bg)); }
+.head-models h1, .head-models .lead { text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+@media (max-width: 700px) { .head-models::after { background: linear-gradient(180deg, rgba(16,16,20,.7), rgba(16,16,20,.5) 60%, var(--bg)); } }
+
 /* Cabecera de YouTube: banner del canal oscurecido */
 .head-yt::before { opacity: 1; background: var(--bg) url("../img/yt-bg.webp") 50% 62% / cover no-repeat; }
 .head-yt::after { background: linear-gradient(90deg, rgba(16,16,20,.74), rgba(16,16,20,.38) 50%, rgba(16,16,20,.1)), linear-gradient(180deg, rgba(16,16,20,.12), transparent 45%, var(--bg)); }
