@@ -2,6 +2,11 @@
 window.SITE_VIDEOS = {
   "videos": [
     {
+      "id": "sL4sWEgyrvg",
+      "title": "¡El MEJOR Addon de TicTacToe para Minecraft Bedrock!",
+      "published": "2026-12-12"
+    },
+    {
       "id": "HFtC84qdikE",
       "title": "Otra vez... Squid Argentina Games 1.1 🙀| Minecrifty",
       "published": "2026-07-15"
@@ -54,11 +59,6 @@ window.SITE_VIDEOS = {
     {
       "id": "R6-d1e_Vdf4",
       "title": "✅🔥Review Arqueología 1.20 Trails & Tales | Review | Minecrifty🔥✅",
-      "published": "2023-06-07"
-    },
-    {
-      "id": "82CV-eELgLg",
-      "title": "✅🔥Review Sniffer 1.20 Trails & Tales | Review | Minecrifty🔥✅",
       "published": "2023-06-07"
     }
   ],
