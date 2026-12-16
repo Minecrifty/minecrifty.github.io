@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "hFCFWMcbn9c",
+      "title": "Sabes usarlas? #minecraft #minecrafttutorial #viral #memes #humor #fyp #shorts #viralvideo",
+      "published": "2026-12-16"
+    },
+    {
       "id": "637H9beLirY",
       "title": "Yo #minecraft #bestminecraftclips #viral #shorts #memes #viralvideo",
       "published": "2026-12-11"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "I5DLdgAaUdQ",
       "title": "Jump #minecraft #bestminecraftclips #viral #minecraftmemes #shorts #humor #memes",
       "published": "2026-11-18"
-    },
-    {
-      "id": "vpFZhikYL6E",
-      "title": "Mejor nada 🥀 #minecraft #bestminecraftclips #viral #humor #shorts #memes #fyp #funny",
-      "published": "2026-11-14"
     }
   ]
 };
