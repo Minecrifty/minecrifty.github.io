@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "oE0phXepEXY",
+      "title": "yaaaa #minecraft #bestminecraftclips #viral #memes #humor #funny #fyp #shorts #viralvideo",
+      "published": "2026-12-19"
+    },
+    {
       "id": "3P91mwlfnhM",
       "title": "pobre bro #minecraft #bestminecraftclips #viral #memes #humor #shorts #fyp #viralvideo #minecraft",
       "published": "2026-12-18"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "LzCe_eA2Fiw",
       "title": "Mi bro #minecraft #viral #bestminecraftclips #minecraftmemes #shorts #viral #video",
       "published": "2026-11-27"
-    },
-    {
-      "id": "Z6GH6d1ZewQ",
-      "title": "Lo recuerdas? #minecraft #bestminecraftclips #viral #shorts #nostalgia #old #fyp #memes",
-      "published": "2026-11-25"
     }
   ]
 };
