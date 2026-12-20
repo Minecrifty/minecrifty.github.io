@@ -39,8 +39,12 @@ as $$
 declare
   base text;
   candidate text;
+  tag text;
   i int := 0;
 begin
+  -- Nametag de Minecraft pedido al registrarse (solo se guarda si tiene un formato válido)
+  tag := nullif(btrim(new.raw_user_meta_data ->> 'gamertag'), '');
+  if tag is not null and tag !~ '^[A-Za-z0-9][A-Za-z0-9 #]{0,19}$' then tag := null; end if;
   base := left(coalesce(
     nullif(btrim(new.raw_user_meta_data ->> 'username'), ''),
     nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
@@ -50,7 +54,7 @@ begin
   candidate := base;
   loop
     begin
-      insert into public.profiles (id, username) values (new.id, candidate)
+      insert into public.profiles (id, username, bedrock_gamertag) values (new.id, candidate, tag)
       on conflict (id) do nothing;
       return new;
     exception when unique_violation then

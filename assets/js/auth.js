@@ -54,6 +54,8 @@
       '  <p class="auth-msg" role="status" aria-live="polite" hidden></p>' +
       '  <form class="auth-form" novalidate>' +
       '    <label class="auth-field" data-only="signup"><span data-i18n="auth.name">Nombre de usuario</span><input type="text" name="name" autocomplete="nickname" maxlength="32"></label>' +
+      '    <label class="auth-field" data-only="signup"><span data-i18n="auth.gamertag">Nametag de Minecraft Bedrock</span><input type="text" name="gamertag" maxlength="20" autocomplete="off" spellcheck="false" required><small class="auth-hint" data-i18n="auth.gamertag.hint"></small></label>' +
+      '    <div class="auth-field auth-skin" data-only="signup"><span data-i18n="auth.skin">Skin de Minecraft (opcional)</span><div class="auth-skin-row"><button type="button" class="pf-btn" data-signup-skin data-i18n="profile.skin.upload">Subir skin</button><em class="auth-skin-name" data-signup-skin-name></em></div><input type="file" hidden accept="image/png" data-signup-skin-input></div>' +
       '    <label class="auth-field" data-only="login signup"><span data-email-label>Correo electrónico</span><input type="email" name="email" autocomplete="email" required></label>' +
       '    <label class="auth-field"><span data-i18n="auth.password">Contraseña</span><input type="password" name="password" minlength="8" autocomplete="current-password" required></label>' +
       '    <button type="submit" class="btn btn-primary auth-submit"></button>' +
@@ -71,6 +73,12 @@
       if (tab) return setMode(tab.getAttribute("data-auth-tab"));
       if (e.target.closest("[data-auth-google]")) return googleSignIn();
       if (e.target.closest("[data-auth-forgot]")) return forgot();
+      if (e.target.closest("[data-signup-skin]")) return modal.querySelector("[data-signup-skin-input]").click();
+    });
+    modal.querySelector("[data-signup-skin-input]").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      pickSkin(file);
     });
     modal.querySelector("form").addEventListener("submit", submit);
     if (window.MCChar) MCChar.mount(modal.querySelector(".auth-stage"));
@@ -214,6 +222,7 @@
       saveHint();
       renderUser();
       document.dispatchEvent(new CustomEvent("profilechange", { detail: { profile: profile } }));
+      finishSignup();
       return profile;
     }).catch(function () { profileFailed = true; return null; });
   }
@@ -274,6 +283,84 @@
   }
   function check(res) { if (res && res.error) throw res.error; return res; }
 
+  /* ---------------- Datos de Minecraft del registro (nametag y skin) ---------------- */
+  var GAMERTAG_RE = /^[A-Za-z0-9][A-Za-z0-9 #]{0,19}$/;
+  var SKIN_KEY = "mc_pending_skin";
+  var SKIN_SIZES = [[64, 32], [64, 64], [128, 128]];
+  var signupSkin = null;   // Blob PNG ya validado, elegido en el formulario de registro
+
+  function pickSkin(file) {
+    var nameEl = modal.querySelector("[data-signup-skin-name]");
+    signupSkin = null; nameEl.textContent = "";
+    if (!file) return;
+    if (file.type !== "image/png") return showMsg(t("profile.err.skin"), "error");
+    if (file.size > 250 * 1024) return showMsg(t("profile.err.skinsize"), "error");
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (!SKIN_SIZES.some(function (s) { return s[0] === w && s[1] === h; })) return showMsg(t("profile.err.skin"), "error");
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0);
+      c.toBlob(function (b) {
+        if (!b) return showMsg(t("profile.err.skin"), "error");
+        signupSkin = b; nameEl.textContent = file.name; showMsg("");
+      }, "image/png");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); showMsg(t("profile.err.skin"), "error"); };
+    img.src = url;
+  }
+
+  // Sin sesión todavía (falta confirmar el correo): la skin espera en este navegador hasta el primer inicio de sesión
+  function stashSkin() {
+    if (!signupSkin) return Promise.resolve();
+    return new Promise(function (ok) {
+      var r = new FileReader();
+      r.onload = function () { try { localStorage.setItem(SKIN_KEY, r.result); } catch (e) {} ok(); };
+      r.onerror = function () { ok(); };
+      r.readAsDataURL(signupSkin);
+    });
+  }
+
+  // Guarda en el perfil el nametag (y la skin) que se pidieron al registrarse
+  function finishSignup() {
+    if (!client || !user) return Promise.resolve();
+    var uid = user.id;
+    var tag = ((user.user_metadata || {}).gamertag || "").trim();
+    var pending = null;
+    try { pending = localStorage.getItem(SKIN_KEY); } catch (e) {}
+    var blob = signupSkin;
+    if (!blob && pending) {
+      try {
+        var bin = atob(pending.split(",")[1] || ""), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        blob = new Blob([arr], { type: "image/png" });
+      } catch (e) { blob = null; }
+    }
+    var needTag = tag && GAMERTAG_RE.test(tag) && !(profile && profile.bedrock_gamertag);
+    if (!needTag && !blob) return Promise.resolve();
+    var fields = { id: uid, username: (profile && profile.username) || displayName() };
+    if (profile && profile.avatar_url) fields.avatar_url = profile.avatar_url;
+    if (needTag) fields.bedrock_gamertag = tag;
+    var job = Promise.resolve();
+    if (blob) {
+      var path = uid + "/skin.png";
+      job = client.storage.from("skins").upload(path, blob, { upsert: true, contentType: "image/png", cacheControl: "3600" }).then(function (res) {
+        if (res.error) throw res.error;
+        fields.skin_url = client.storage.from("skins").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+      });
+    }
+    return job.then(function () {
+      return client.from("profiles").upsert(fields).select().single();
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      signupSkin = null;
+      try { localStorage.removeItem(SKIN_KEY); } catch (e) {}
+      if (user && user.id === uid) { profile = res.data; saveHint(); renderUser(); document.dispatchEvent(new CustomEvent("profilechange", { detail: { profile: profile } })); }
+    }).catch(function () {});
+  }
+
   // ¿Está libre ese nombre de usuario? Si la función aún no existe en Supabase, lo decide la base de datos al guardar.
   function usernameFree(name) {
     return client.rpc("username_available", { p_username: name }).then(function (res) {
@@ -320,6 +407,8 @@
 
     // Registro: nombre de usuario y correo son obligatorios
     if (!name || Array.from(name).length > 32 || name.indexOf("@") >= 0) return showMsg(t("auth.err.username"), "error");
+    var gamertag = f.gamertag.value.trim();
+    if (!GAMERTAG_RE.test(gamertag)) return showMsg(t("auth.err.gamertag"), "error");
     if (!emailOk) return showMsg(t("auth.err.email"), "error");
     if (pass.length < 8) return showMsg(t("auth.err.weak"), "error");
 
@@ -329,14 +418,14 @@
         return client.auth.signUp({
           email: email,
           password: pass,
-          options: { data: { username: name }, emailRedirectTo: redirectUrl() }
+          options: { data: { username: name, gamertag: gamertag }, emailRedirectTo: redirectUrl() }
         });
       }).then(check).then(function (res) {
         var d = res.data || {};
         // Con la confirmación por correo activada, un correo ya registrado devuelve un usuario sin identidades
         if (d.user && d.user.identities && d.user.identities.length === 0) throw { code: "user_already_exists" };
-        if (d.session) return celebrateAndClose();
-        showMsg(t("auth.confirm.sent"), "ok");
+        if (d.session) return finishSignup().then(celebrateAndClose);
+        stashSkin().then(function () { showMsg(t("auth.confirm.sent"), "ok"); });
       });
     });
   }
