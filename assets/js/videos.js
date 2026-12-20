@@ -62,5 +62,66 @@ window.SITE_VIDEOS = {
       "published": "2023-06-07"
     }
   ],
-  "shorts": []
+  "shorts": [
+    {
+      "id": "oE0phXepEXY",
+      "title": "yaaaa #minecraft #bestminecraftclips #viral #memes #humor #funny #fyp #shorts #viralvideo",
+      "published": "2026-12-19"
+    },
+    {
+      "id": "3P91mwlfnhM",
+      "title": "pobre bro #minecraft #bestminecraftclips #viral #memes #humor #shorts #fyp #viralvideo #minecraft",
+      "published": "2026-12-18"
+    },
+    {
+      "id": "x7jH32Howug",
+      "title": "Mejor nada #minecraft #viral #bestminecraftclips #memes #humor #fyp #viralvideo #shorts",
+      "published": "2026-12-17"
+    },
+    {
+      "id": "hFCFWMcbn9c",
+      "title": "Sabes usarlas? #minecraft #minecrafttutorial #viral #memes #humor #fyp #shorts #viralvideo",
+      "published": "2026-12-16"
+    },
+    {
+      "id": "637H9beLirY",
+      "title": "Yo #minecraft #bestminecraftclips #viral #shorts #memes #viralvideo",
+      "published": "2026-12-11"
+    },
+    {
+      "id": "De3He6ZMJ7g",
+      "title": "Caiga de Pluma IV #minecraft #viral #bestminecraftclips #humor #shorts #viralvideo #memes",
+      "published": "2026-12-10"
+    },
+    {
+      "id": "diA5XTAKzjo",
+      "title": "Lealtad #minecraft #viral #bestminecraftclips #humor #shorts #memes #viralvideo",
+      "published": "2026-12-08"
+    },
+    {
+      "id": "HPOaCrRhbcw",
+      "title": "Cual es? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #funny #memes #shorts",
+      "published": "2026-12-05"
+    },
+    {
+      "id": "fiDBjmBPvq8",
+      "title": "Suerte? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #memes #shorts",
+      "published": "2026-12-04"
+    },
+    {
+      "id": "0bjwwBIrTtU",
+      "title": "eres ordeñado? #minecraft #viral #bestminecraftclips #minecraftmemes #memes #funny #fyp #shorts",
+      "published": "2026-12-02"
+    },
+    {
+      "id": "JlSkYHDI32o",
+      "title": "si pasa #minecraft #bestminecraftclips #viral #minecraftmemes #fyp #humor #funny #minecraftjava",
+      "published": "2026-11-28"
+    },
+    {
+      "id": "LzCe_eA2Fiw",
+      "title": "Mi bro #minecraft #viral #bestminecraftclips #minecraftmemes #shorts #viral #video",
+      "published": "2026-11-27"
+    }
+  ]
 };
