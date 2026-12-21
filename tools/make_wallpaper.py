@@ -14,13 +14,14 @@ Variables de entorno (todas opcionales):
   GOAL         meta de suscriptores (por defecto 100000)
   LAST_KIND    any | videos | shorts   -> qué cuenta como "último video" (por defecto any)
   Y_OFFSET     posición vertical de la fila de números en px (por defecto 700)
-  CHART_TOP    posición vertical de la primera gráfica en px (por defecto 860)
+  WINDOW_DAYS  días que cubren las gráficas (por defecto 365)
+  CHART_TOP    posición vertical de la primera gráfica en px (por defecto 920)
   YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN   (opcionales) OAuth de YouTube Analytics.
                Si están los tres, las gráficas salen completas desde el primer día
-               (historial real de 28 días). Si faltan o fallan, se usa la foto diaria.
+               (historial real). Si faltan o fallan, se usa la foto diaria.
 
 Historial: junto al PNG se guarda history.json (una foto por día de subs y vistas totales).
-Las gráficas muestran los últimos 28 días de esos datos; la API de YouTube no da historial,
+Las gráficas muestran los últimos WINDOW_DAYS días (365 por defecto) de esos datos; la API de YouTube no da historial,
 así que empiezan casi vacías y se llenan con el tiempo.
 """
 import datetime, json, os, re, sys, urllib.parse, urllib.request
@@ -37,14 +38,18 @@ FONT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "I
 FONT_SIZE = 34
 GAP = 64                   # espacio entre números
 TRACKING = 2               # separación extra entre letras (px)
+LABEL_FG = (66, 66, 73)    # etiquetas de recordatorio: aún más tenues que los números
+LABEL_SIZE = 21
+LABELS = ["SB", "VT", "VU", "FLT"]          # bajo cada número (subs, vistas totales, último, faltantes)
+CHART_LABELS = ["SB", "VT"]                 # sobre cada gráfica (subs, vistas totales)
 
 # Gráficas (sin texto ni ejes): línea azul con relleno suave
 BLUE = (59, 130, 246)
 BASELINE = (28, 28, 33)    # línea base tenue que marca la ventana de 28 días
-CHART_W, CHART_H = 780, 250
-CHART_TOP = int(os.environ.get("CHART_TOP", "860"))   # y de la primera gráfica
-CHART_GAP = 110
-WINDOW_DAYS = 28
+CHART_W, CHART_H = 780, 380
+CHART_TOP = int(os.environ.get("CHART_TOP", "920"))   # y de la primera gráfica
+CHART_GAP = 130
+WINDOW_DAYS = int(os.environ.get("WINDOW_DAYS", "365"))   # días que cubren las gráficas
 TZ = ZoneInfo("America/Mexico_City")
 
 HANDLE = os.environ.get("YT_HANDLE", "@Minecrifty")
@@ -147,8 +152,11 @@ def history_from_rows(rows, subs_now, views_now, today=None):
     per_day = {r[0]: (int(r[1]), int(r[2]) - int(r[3])) for r in rows}
     cs, cv = subs_now, views_now
     out = {}
+    first = min(per_day) if per_day else None   # no inventar días anteriores al primer dato
     for i in range(WINDOW_DAYS):
         d = (today - datetime.timedelta(days=i)).isoformat()
+        if first and d < first:
+            break
         out[d] = {"subs": cs, "views": cv}
         v, net = per_day.get(d, (0, 0))
         cs -= net
@@ -166,10 +174,10 @@ def load_history(path):
 
 
 def update_history(hist, subs, views):
-    """Una foto por día (la última del día, hora de Ciudad de México). Conserva 60 días."""
+    """Una foto por día (la última del día, hora de Ciudad de México). Conserva el historial de la ventana."""
     today = datetime.datetime.now(TZ).date()
     hist[today.isoformat()] = {"subs": subs, "views": views}
-    keep = sorted(hist)[-60:]
+    keep = sorted(hist)[-(WINDOW_DAYS + 40):]
     return {k: hist[k] for k in keep}
 
 
@@ -245,13 +253,18 @@ def render(numbers, out, hist=None):
     widths = [tracked_width(d, t, font, TRACKING) for t in texts]
     total = sum(widths) + GAP * (len(texts) - 1)
     x = (W - total) / 2
-    for t, w in zip(texts, widths):
+    lfont = ImageFont.truetype(FONT_PATH, LABEL_SIZE)
+    for t, w, lab in zip(texts, widths, LABELS):
         draw_text_tracked(d, (x, Y_OFFSET), t, font, FG, TRACKING)
+        lw = tracked_width(d, lab, lfont, 3)
+        draw_text_tracked(d, (x + (w - lw) / 2, Y_OFFSET + FONT_SIZE + 22), lab, lfont, LABEL_FG, 3)
         x += w + GAP
     if hist is not None:
         for n, key in enumerate(("subs", "views")):
             c = chart(series(hist, key))
-            img.paste(c, ((W - CHART_W) // 2, CHART_TOP + n * (CHART_H + CHART_GAP)), c)
+            cx, cy = (W - CHART_W) // 2, CHART_TOP + n * (CHART_H + CHART_GAP)
+            img.paste(c, (cx, cy), c)
+            draw_text_tracked(d, (cx + 14, cy - 40), CHART_LABELS[n] + "  %dD" % WINDOW_DAYS, lfont, LABEL_FG, 3)
     img.save(out, "PNG", optimize=True)
 
 
