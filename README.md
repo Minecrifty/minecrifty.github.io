@@ -126,3 +126,9 @@ suscriptores · vistas totales · vistas del último video · subs que faltan pa
 - Diseño (colores, tamaño, espaciado): constantes al inicio de `tools/make_wallpaper.py`.
 - Probar sin red: `python3 tools/make_wallpaper.py prueba.png --demo`.
 - La API de YouTube redondea los suscriptores a 3 cifras significativas (p. ej. 84,200), por lo que el cuarto número también.
+
+### Historial real con YouTube Analytics (opcional)
+
+Con los secretos `YT_CLIENT_ID`, `YT_CLIENT_SECRET` y `YT_REFRESH_TOKEN` en GitHub (Settings → Secrets → Actions), el script consulta el
+reporte diario de YouTube Analytics (permiso `yt-analytics.readonly`) y las gráficas salen completas desde el primer día. Sin ellos,
+usa la foto diaria. Analytics suele tener 1–2 días de retraso. La app de Google Cloud debe estar "En producción" para que el token no caduque a los 7 días.

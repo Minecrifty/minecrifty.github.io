@@ -15,6 +15,9 @@ Variables de entorno (todas opcionales):
   LAST_KIND    any | videos | shorts   -> qué cuenta como "último video" (por defecto any)
   Y_OFFSET     posición vertical de la fila de números en px (por defecto 700)
   CHART_TOP    posición vertical de la primera gráfica en px (por defecto 860)
+  YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN   (opcionales) OAuth de YouTube Analytics.
+               Si están los tres, las gráficas salen completas desde el primer día
+               (historial real de 28 días). Si faltan o fallan, se usa la foto diaria.
 
 Historial: junto al PNG se guarda history.json (una foto por día de subs y vistas totales).
 Las gráficas muestran los últimos 28 días de esos datos; la API de YouTube no da historial,
@@ -109,6 +112,48 @@ def draw_text_tracked(d, xy, text, font, fill, tracking):
 
 def tracked_width(d, text, font, tracking):
     return sum(d.textlength(c, font=font) + tracking for c in text) - tracking
+
+
+def analytics_rows():
+    """Reporte diario de YouTube Analytics (OAuth). Devuelve filas [fecha, views, gained, lost]."""
+    cid = os.environ.get("YT_CLIENT_ID", "").strip()
+    csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
+    rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
+    if not (cid and csec and rtok):
+        return None
+    body = urllib.parse.urlencode({
+        "client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token",
+    }).encode()
+    with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=body), timeout=30) as r:
+        access = json.load(r)["access_token"]
+    today = datetime.datetime.now(TZ).date()
+    q = urllib.parse.urlencode({
+        "ids": "channel==MINE",
+        "startDate": (today - datetime.timedelta(days=WINDOW_DAYS)).isoformat(),
+        "endDate": today.isoformat(),
+        "metrics": "views,subscribersGained,subscribersLost",
+        "dimensions": "day",
+        "sort": "day",
+    })
+    req = urllib.request.Request("https://youtubeanalytics.googleapis.com/v2/reports?" + q,
+                                 headers={"Authorization": "Bearer " + access})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r).get("rows") or []
+
+
+def history_from_rows(rows, subs_now, views_now, today=None):
+    """Reconstruye el total al final de cada día restando hacia atrás las ganancias diarias."""
+    today = today or datetime.datetime.now(TZ).date()
+    per_day = {r[0]: (int(r[1]), int(r[2]) - int(r[3])) for r in rows}
+    cs, cv = subs_now, views_now
+    out = {}
+    for i in range(WINDOW_DAYS):
+        d = (today - datetime.timedelta(days=i)).isoformat()
+        out[d] = {"subs": cs, "views": cv}
+        v, net = per_day.get(d, (0, 0))
+        cs -= net
+        cv -= v
+    return out
 
 
 def load_history(path):
@@ -222,6 +267,13 @@ def main():
     else:
         subs, views, last = fetch_stats()
         hist = update_history(load_history(hist_path), subs, views)
+        try:
+            rows = analytics_rows()
+            if rows is not None:
+                hist.update(history_from_rows(rows, subs, views))
+                print("Analytics OK:", len(rows), "días")
+        except Exception as ex:  # sin Analytics se sigue con la foto diaria
+            print("Aviso: Analytics no disponible:", ex, file=sys.stderr)
         with open(hist_path, "w", encoding="utf-8") as f:
             json.dump(hist, f, indent=0)
     missing = max(GOAL - subs, 0)

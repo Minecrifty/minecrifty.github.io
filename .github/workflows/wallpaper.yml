@@ -40,6 +40,10 @@ jobs:
           # Opcional: crea el secret YT_API_KEY con una clave sin restricción de referente.
           # Si no existe, se usa la clave de assets/js/config.js.
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          # OAuth de YouTube Analytics (historial real de 28 días)
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           python3 tools/make_wallpaper.py out/w-fd180ba848b862af.png
 
