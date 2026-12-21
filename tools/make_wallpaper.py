@@ -14,14 +14,14 @@ Variables de entorno (todas opcionales):
   GOAL         meta de suscriptores (por defecto 100000)
   LAST_KIND    any | videos | shorts   -> qué cuenta como "último video" (por defecto any)
   Y_OFFSET     posición vertical de la fila de números en px (por defecto 700)
-  WINDOW_DAYS  días que cubren las gráficas (por defecto 365)
+  WINDOW_DAYS  días que cubren las gráficas (por defecto 28)
   CHART_TOP    posición vertical de la primera gráfica en px (por defecto 920)
   YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN   (opcionales) OAuth de YouTube Analytics.
                Si están los tres, las gráficas salen completas desde el primer día
                (historial real). Si faltan o fallan, se usa la foto diaria.
 
 Historial: junto al PNG se guarda history.json (una foto por día de subs y vistas totales).
-Las gráficas muestran los últimos WINDOW_DAYS días (365 por defecto) de esos datos; la API de YouTube no da historial,
+Las gráficas muestran los últimos WINDOW_DAYS días (28 por defecto) de esos datos; la API de YouTube no da historial,
 así que empiezan casi vacías y se llenan con el tiempo.
 """
 import datetime, json, os, re, sys, urllib.parse, urllib.request
@@ -49,7 +49,7 @@ BASELINE = (28, 28, 33)    # línea base tenue que marca la ventana de 28 días
 CHART_W, CHART_H = 780, 380
 CHART_TOP = int(os.environ.get("CHART_TOP", "920"))   # y de la primera gráfica
 CHART_GAP = 130
-WINDOW_DAYS = int(os.environ.get("WINDOW_DAYS", "365"))   # días que cubren las gráficas
+WINDOW_DAYS = int(os.environ.get("WINDOW_DAYS", "28"))   # días que cubren las gráficas
 TZ = ZoneInfo("America/Mexico_City")
 
 HANDLE = os.environ.get("YT_HANDLE", "@Minecrifty")
