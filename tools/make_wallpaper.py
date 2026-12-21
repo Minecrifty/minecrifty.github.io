@@ -14,8 +14,14 @@ Variables de entorno (todas opcionales):
   GOAL         meta de suscriptores (por defecto 100000)
   LAST_KIND    any | videos | shorts   -> qué cuenta como "último video" (por defecto any)
   Y_OFFSET     posición vertical de la fila de números en px (por defecto 700)
+  CHART_TOP    posición vertical de la primera gráfica en px (por defecto 860)
+
+Historial: junto al PNG se guarda history.json (una foto por día de subs y vistas totales).
+Las gráficas muestran los últimos 28 días de esos datos; la API de YouTube no da historial,
+así que empiezan casi vacías y se llenan con el tiempo.
 """
-import json, os, re, sys, urllib.parse, urllib.request
+import datetime, json, os, re, sys, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -28,6 +34,15 @@ FONT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "I
 FONT_SIZE = 34
 GAP = 64                   # espacio entre números
 TRACKING = 2               # separación extra entre letras (px)
+
+# Gráficas (sin texto ni ejes): línea azul con relleno suave
+BLUE = (59, 130, 246)
+BASELINE = (28, 28, 33)    # línea base tenue que marca la ventana de 28 días
+CHART_W, CHART_H = 780, 250
+CHART_TOP = int(os.environ.get("CHART_TOP", "860"))   # y de la primera gráfica
+CHART_GAP = 110
+WINDOW_DAYS = 28
+TZ = ZoneInfo("America/Mexico_City")
 
 HANDLE = os.environ.get("YT_HANDLE", "@Minecrifty")
 GOAL = int(os.environ.get("GOAL", "100000"))
@@ -96,7 +111,88 @@ def tracked_width(d, text, font, tracking):
     return sum(d.textlength(c, font=font) + tracking for c in text) - tracking
 
 
-def render(numbers, out):
+def load_history(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def update_history(hist, subs, views):
+    """Una foto por día (la última del día, hora de Ciudad de México). Conserva 60 días."""
+    today = datetime.datetime.now(TZ).date()
+    hist[today.isoformat()] = {"subs": subs, "views": views}
+    keep = sorted(hist)[-60:]
+    return {k: hist[k] for k in keep}
+
+
+def demo_history():
+    today = datetime.datetime.now(TZ).date()
+    h, subs, views = {}, 83100, 1925000
+    for i in range(WINDOW_DAYS - 1, -1, -1):
+        d = today - datetime.timedelta(days=i)
+        subs += (i * 7) % 23 + 18
+        views += (i * 131) % 700 + 900
+        h[d.isoformat()] = {"subs": subs, "views": views}
+    return h
+
+
+def series(hist, key):
+    """Valores de los últimos 28 días como lista de (índice_día, valor)."""
+    today = datetime.datetime.now(TZ).date()
+    pts = []
+    for iso, v in hist.items():
+        try:
+            age = (today - datetime.date.fromisoformat(iso)).days
+        except ValueError:
+            continue
+        if 0 <= age < WINDOW_DAYS and key in v:
+            pts.append((WINDOW_DAYS - 1 - age, v[key]))
+    return sorted(pts)
+
+
+def chart(pts):
+    """Imagen RGBA CHART_W x CHART_H con la línea azul. Sin texto."""
+    S = 3  # supermuestreo para suavizar
+    w, h = CHART_W * S, CHART_H * S
+    pad = 14 * S
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    y_base = h - pad
+    d.line([(pad, y_base), (w - pad, y_base)], fill=BASELINE + (255,), width=2 * S)
+
+    def X(i):
+        return pad + (w - 2 * pad) * i / (WINDOW_DAYS - 1)
+
+    if pts:
+        vals = [v for _, v in pts]
+        lo, hi = min(vals), max(vals)
+        span = (hi - lo) or 1
+        top = pad + 10 * S
+
+        def Y(v):
+            if hi == lo:
+                return (top + y_base) / 2
+            return y_base - 6 * S - (y_base - 6 * S - top) * (v - lo) / span
+
+        xy = [(X(i), Y(v)) for i, v in pts]
+        if len(xy) >= 2:
+            fill = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            fd = ImageDraw.Draw(fill)
+            poly = xy + [(xy[-1][0], y_base), (xy[0][0], y_base)]
+            fd.polygon(poly, fill=BLUE + (38,))
+            layer = Image.alpha_composite(layer, fill)
+            d = ImageDraw.Draw(layer)
+            d.line(xy, fill=BLUE + (255,), width=4 * S, joint="curve")
+        ex, ey = xy[-1]
+        r = 8 * S
+        d.ellipse([ex - r, ey - r, ex + r, ey + r], fill=BLUE + (255,))
+    return layer.resize((CHART_W, CHART_H), Image.LANCZOS)
+
+
+def render(numbers, out, hist=None):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
@@ -107,6 +203,10 @@ def render(numbers, out):
     for t, w in zip(texts, widths):
         draw_text_tracked(d, (x, Y_OFFSET), t, font, FG, TRACKING)
         x += w + GAP
+    if hist is not None:
+        for n, key in enumerate(("subs", "views")):
+            c = chart(series(hist, key))
+            img.paste(c, ((W - CHART_W) // 2, CHART_TOP + n * (CHART_H + CHART_GAP)), c)
     img.save(out, "PNG", optimize=True)
 
 
@@ -115,12 +215,17 @@ def main():
     if not args:
         sys.exit(__doc__)
     out = args[0]
+    hist_path = os.path.join(os.path.dirname(os.path.abspath(out)), "history.json")
     if "--demo" in sys.argv:
         subs, views, last = 84230, 1953417, 12846
+        hist = demo_history()
     else:
         subs, views, last = fetch_stats()
+        hist = update_history(load_history(hist_path), subs, views)
+        with open(hist_path, "w", encoding="utf-8") as f:
+            json.dump(hist, f, indent=0)
     missing = max(GOAL - subs, 0)
-    render([subs, views, last, missing], out)
+    render([subs, views, last, missing], out, hist)
     print("OK", subs, views, last, missing)
 
 

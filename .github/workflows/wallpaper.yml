@@ -28,13 +28,19 @@ jobs:
       - name: Instalar Pillow
         run: pip install pillow
 
+      - name: Traer historial (foto diaria de subs y vistas)
+        run: |
+          mkdir -p out
+          git fetch --depth=1 origin wallpaper \
+            && git show FETCH_HEAD:history.json > out/history.json \
+            || echo "{}" > out/history.json
+
       - name: Generar imagen
         env:
           # Opcional: crea el secret YT_API_KEY con una clave sin restricción de referente.
           # Si no existe, se usa la clave de assets/js/config.js.
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: |
-          mkdir -p out
           python3 tools/make_wallpaper.py out/w-fd180ba848b862af.png
 
       - name: Publicar en la rama wallpaper
