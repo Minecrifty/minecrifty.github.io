@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>·</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#0b0b0d; --fg:#c9c9ce; --mute:#6b6b73; --line:#1c1c21; --accent:#BE1B8D; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 16px 64px; display:grid; gap:32px; grid-template-columns:minmax(0,300px) minmax(0,1fr); align-items:start; }
+  @media (max-width:720px){ main{ grid-template-columns:1fr; } .shot{ max-width:280px; margin:0 auto; } }
+  .shot img { width:100%; display:block; border-radius:28px; border:1px solid var(--line); background:#000; aspect-ratio:1290/2796; }
+  h1 { font-size:15px; font-weight:500; margin:0 0 4px; letter-spacing:.04em; }
+  p { margin:0 0 12px; color:var(--mute); }
+  .row { display:flex; gap:8px; margin:12px 0 24px; }
+  input { flex:1; min-width:0; background:#111114; border:1px solid var(--line); color:var(--fg); padding:10px 12px; border-radius:10px; font:13px ui-monospace,monospace; }
+  button { background:var(--accent); color:#fff; border:0; padding:10px 16px; border-radius:10px; font:inherit; cursor:pointer; }
+  ol { margin:0; padding-left:20px; color:var(--fg); }
+  ol li { margin-bottom:6px; }
+  small { color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <div class="shot"><img id="img" alt=""></div>
+  <div>
+    <h1>·</h1>
+    <p>Se actualiza sola cada 30 min. La vista previa se refresca al abrir la página.</p>
+    <div class="row">
+      <input id="url" readonly>
+      <button id="copy" type="button">Copiar enlace</button>
+    </div>
+    <ol>
+      <li>Atajos → <b>Automatización</b> → <b>+</b> → <b>Hora del día</b> (elige una hora, “Repetir: a diario”, “Ejecutar inmediatamente”).</li>
+      <li>Acción 1: <b>Obtener contenido de URL</b> → pega el enlace de arriba.</li>
+      <li>Acción 2: <b>Establecer fondo de pantalla</b> → imagen = resultado anterior, solo <b>pantalla de bloqueo</b>, y desactiva <b>Mostrar vista previa</b>.</li>
+      <li>Para más de una actualización al día, duplica la automatización con otras horas.</li>
+    </ol>
+    <p style="margin-top:20px"><small>Si la imagen aparece rota, aún no corre el workflow: GitHub → Actions → “Actualizar wallpaper” → Run workflow.</small></p>
+  </div>
+</main>
+<script>
+  // Cambia solo esto si el repositorio se llama distinto.
+  var REPO = "Minecrifty/minecrifty.github.io";
+  var FILE = "w-fd180ba848b862af.png";
+  var url  = "https://raw.githubusercontent.com/" + REPO + "/wallpaper/" + FILE;
+  document.getElementById("url").value = url;
+  document.getElementById("img").src = url + "?t=" + Date.now();
+  document.getElementById("copy").addEventListener("click", function () {
+    var b = this, i = document.getElementById("url");
+    function ok(){ b.textContent = "Copiado"; setTimeout(function(){ b.textContent = "Copiar enlace"; }, 1500); }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(ok, function(){ i.select(); document.execCommand("copy"); ok(); }); }
+    else { i.select(); document.execCommand("copy"); ok(); }
+  });
+</script>
+</body>
+</html>

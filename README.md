@@ -113,3 +113,16 @@ siempre se puede entrar).
 
 Las caras están en `assets/img/skin/` (`normal.png`, `curious.png`, `closed.png`; skins de 64×64). Las poses (respiración, correo,
 contraseña y festejo) están en `assets/css/style.css`, sección "Personaje 3D junto al panel".
+
+## Wallpaper de estadísticas (zona oculta)
+
+Página oculta: `/w/fd180ba848b862af/` (con `noindex`, sin enlaces desde el sitio, fuera del sitemap y de robots.txt).
+La imagen la genera `tools/make_wallpaper.py` (PNG 1290×2796) y la publica `.github/workflows/wallpaper.yml` cada 30 min en la rama
+`wallpaper` del repositorio (se reemplaza en cada ejecución, no ensucia `main`). Orden de los números, sin etiquetas:
+suscriptores · vistas totales · vistas del último video · subs que faltan para 100,000.
+
+- Usa la clave de `assets/js/config.js` (con el referente de minecrifty.github.io). Si prefieres otra, crea el secret `YT_API_KEY`.
+- Variables del script: `GOAL`, `LAST_KIND` (any/videos/shorts), `Y_OFFSET` (altura de los números), `YT_HANDLE`.
+- Diseño (colores, tamaño, espaciado): constantes al inicio de `tools/make_wallpaper.py`.
+- Probar sin red: `python3 tools/make_wallpaper.py prueba.png --demo`.
+- La API de YouTube redondea los suscriptores a 3 cifras significativas (p. ej. 84,200), por lo que el cuarto número también.
