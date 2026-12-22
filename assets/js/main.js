@@ -669,6 +669,24 @@
     });
   }
 
+  /* ---------------- Ahorro: pausar lo que no está en pantalla ---------------- */
+  function initPausas() {
+    if (!("IntersectionObserver" in window)) {
+      document.querySelectorAll("video[data-auto]").forEach(function (v) { v.play(); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var n = en.target;
+        if (n.tagName === "VIDEO") {
+          if (en.isIntersecting) { var p = n.play(); if (p) p.catch(function () {}); }
+          else n.pause();
+        } else n.classList.toggle("quieto", !en.isIntersecting);
+      });
+    });
+    document.querySelectorAll("video[data-auto], .hero, .feature-art, .soon-art, .site-footer").forEach(function (n) { io.observe(n); });
+  }
+
   /* ---------------- Inicio ---------------- */
   function init() {
     fixLocalLinks();
@@ -698,6 +716,7 @@
     initEventsFeed();
     initRailLine();
     initReveal();
+    initPausas();
     requestAnimationFrame(function () { doc.classList.add("ready"); });
   }
 

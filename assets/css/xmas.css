@@ -12,7 +12,7 @@ html.xmas .site-header { border-bottom-color: var(--xmas-green); }
 /* Luces colgando bajo la barra */
 .xmas-lights { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; height: 18px; overflow: hidden; pointer-events: none; }
 .xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: #2a4a35; }
-.xmas-lights i { flex: none; width: 8px; height: 11px; margin: 3px 9px 0; border-radius: 2px 2px 4px 4px; background: var(--c, #ff4d5a); box-shadow: 0 0 9px 1px var(--c, #ff4d5a); animation: xmas-blink 2.4s ease-in-out infinite; }
+.xmas-lights i { flex: none; width: 8px; height: 11px; margin: 3px 9px 0; border-radius: 2px 2px 4px 4px; background: var(--c, #ff4d5a); box-shadow: 0 0 9px 1px var(--c, #ff4d5a); animation: xmas-blink 2.4s steps(1) infinite; }
 .xmas-lights i:nth-child(4n+2) { --c: #ffd166; animation-delay: -0.6s; }
 .xmas-lights i:nth-child(4n+3) { --c: #4cd98a; animation-delay: -1.2s; }
 .xmas-lights i:nth-child(4n)   { --c: #5ab8ff; animation-delay: -1.8s; }
@@ -124,14 +124,15 @@ html.sin-efectos .hw-deco, html.sin-efectos.halloween .section > .container::aft
 
 /* Personaje con glitch (portada) */
 html.halloween:not(.sin-efectos) .hero-art .wave { animation: bob 5s ease-in-out infinite, hw-glitch 3.2s steps(1) infinite; }
+/* solo mueve el personaje: los filtros y recortes animados eran lo que más trababa */
 @keyframes hw-glitch {
-  0%, 100% { translate: 0 0; filter: none; clip-path: none; }
-  62% { translate: -14px 0; filter: drop-shadow(12px 0 0 rgba(255,122,0,.8)) drop-shadow(-12px 0 0 rgba(150,70,255,.8)); }
-  66% { translate: 16px 0; clip-path: polygon(-20% 0, 120% 0, 120% 28%, -5% 28%, -5% 36%, 130% 36%, 130% 120%, -20% 120%); }
-  70% { translate: -6px 3px; filter: hue-rotate(140deg) drop-shadow(8px 0 0 rgba(150,70,255,.8)); }
-  74% { translate: 0 0; filter: none; clip-path: none; }
-  88% { translate: 10px -2px; filter: drop-shadow(-10px 0 0 rgba(255,122,0,.8)); clip-path: polygon(-20% 0, 120% 0, 120% 55%, 100% 55%, 100% 68%, 120% 68%, 120% 120%, -20% 120%); }
-  91% { translate: 0 0; filter: none; clip-path: none; }
+  0%, 100% { translate: 0 0; opacity: 1; }
+  62% { translate: -14px 0; }
+  66% { translate: 16px 0; opacity: .7; }
+  70% { translate: -6px 3px; }
+  74% { translate: 0 0; opacity: 1; }
+  88% { translate: 10px -2px; opacity: .8; }
+  91% { translate: 0 0; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { html.halloween .hero-art .wave { animation: none !important; } }
 
@@ -143,4 +144,8 @@ html.halloween:not(.sin-efectos) .hero-art .wave { animation: bob 5s ease-in-out
 @keyframes hw-temblor { 0% { translate: -1.2vmin .6vmin; } 100% { translate: 1.2vmin -.6vmin; } }
 
 /* Transición de murciélagos entre páginas */
-.hw-paso { position: fixed; inset: 0; z-index: 900; width: 100%; height: 100%; pointer-events: none; }
+.hw-paso { position: fixed; inset: 0; z-index: 900; width: 100%; height: 100%; image-rendering: pixelated; }
+html.hw-llega::after { content: ""; position: fixed; inset: 0; z-index: 899; background: #170d26; }
+
+/* Lo que no se ve en pantalla no se anima (main.js) */
+.quieto, .quieto *, .quieto::before, .quieto::after { animation-play-state: paused !important; }

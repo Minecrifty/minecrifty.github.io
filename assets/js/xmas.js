@@ -67,7 +67,7 @@
     var row = document.createElement("div");
     row.className = "xmas-lights";
     row.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 80; i++) row.appendChild(document.createElement("i"));
+    for (var i = 0, n = Math.min(80, Math.ceil(window.innerWidth / 26)); i < n; i++) row.appendChild(document.createElement("i"));
     header.appendChild(row);
   }
 
@@ -80,15 +80,17 @@
     }
     function bat() { return { x: -40 - Math.random() * w, y: 90 + Math.random() * h * 0.6, v: 50 + Math.random() * 50, s: 2 + Math.floor(Math.random() * 2), p: Math.random() * 6.3 }; }
     function resize() {
+      var mismoAncho = w === window.innerWidth;
       w = cv.width = window.innerWidth; h = cv.height = window.innerHeight;
+      if (mismoAncho) return; // en el celular la barra del navegador cambia la altura al deslizar
       hojas = []; bats = [];
       for (var i = 0; i < Math.min(40, Math.round(w / 32)); i++) hojas.push(hoja(true));
       for (var j = 0; j < (w < 700 ? 3 : 5); j++) { var b = bat(); b.x = Math.random() * w; bats.push(b); }
     }
     function frame(now) {
       requestAnimationFrame(frame);
+      if (html.classList.contains("sin-efectos") || html.classList.contains("hw-pasando") || now - last < 30) return; // ~30 cuadros por segundo
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-      if (html.classList.contains("sin-efectos")) return;
       ctx.clearRect(0, 0, w, h);
       hojas.forEach(function (f, i) {
         f.y += f.v * dt; f.p += dt * 1.5; f.x += Math.sin(f.p) * 25 * dt;
@@ -120,15 +122,17 @@
       return { x: Math.random() * w, y: anywhere ? Math.random() * h : -size, s: size, v: 14 + size * 9, p: Math.random() * 6.3 };
     }
     function resize() {
+      var mismoAncho = w === window.innerWidth;
       w = cv.width = window.innerWidth; h = cv.height = window.innerHeight;
-      var n = Math.min(110, Math.round(w / 13));
+      if (mismoAncho) return;
+      var n = Math.min(70, Math.round(w / 18));
       flakes = [];
       for (var i = 0; i < n; i++) flakes.push(make(true));
     }
     function frame(now) {
+      if (html.classList.contains("sin-efectos") || now - last < 30) { requestAnimationFrame(frame); return; }
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       ctx.clearRect(0, 0, w, h);
-      if (html.classList.contains("sin-efectos")) { requestAnimationFrame(frame); return; }
       ctx.fillStyle = "#fff";
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];

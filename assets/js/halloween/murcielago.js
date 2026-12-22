@@ -62,53 +62,108 @@
   }
   window.MCBat = { dibujar: dibujar };
 
-  /* ---------- Transición: una nube de murciélagos tapa la pantalla y se va en la página nueva ---------- */
-  var activo = false;
+  /* ---------- Transición: una oleada de murciélagos sube, tapa la pantalla y sigue de largo en la página nueva ---------- */
+  var activo = false, FONDO = "23,13,38", ESCALA = 0.5; // el lienzo va a media resolución: 4 veces menos píxeles
   function sinMovimiento() {
     return html.classList.contains("sin-efectos") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
+  function destapar() { html.classList.remove("hw-llega", "hw-pasando"); }
   function nube(entrando, alTerminar) {
     var cv = document.createElement("canvas"); cv.className = "hw-paso"; cv.setAttribute("aria-hidden", "true");
-    var w = cv.width = window.innerWidth, h = cv.height = window.innerHeight, ctx = cv.getContext("2d");
-    var bats = [], dur = 650, t0 = null;
-    for (var i = 0; i < 45; i++) bats.push({ x: Math.random() * w, y: Math.random() * h, s: 110 + Math.random() * 200, p: Math.random(), dx: Math.random() - 0.5 });
-    function paso(now) {
-      if (t0 === null) t0 = now;
-      var k = Math.min(1, (now - t0) / dur), lejos = entrando ? 1 - k : k; // lejos: 1 = fuera de la pantalla
+    var w = window.innerWidth, h = window.innerHeight;
+    cv.width = Math.ceil(w * ESCALA); cv.height = Math.ceil(h * ESCALA);
+    var ctx = cv.getContext("2d"), dur = entrando ? 380 : 480, t = 0, antes = null;
+    ctx.setTransform(ESCALA, 0, 0, ESCALA, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    // repartidos en cuadrícula (con desorden) para que no queden huecos ni montones
+    var bats = [], base = Math.max(120, Math.min(230, w / 5)), col = Math.ceil(w / (base * 0.8)), fil = Math.ceil(h * 1.2 / (base * 0.65));
+    for (var f = 0; f < fil; f++) for (var c = 0; c < col; c++) bats.push({
+      x: (c + 0.5 + (Math.random() - 0.5) * 0.8 + (f % 2) * 0.3 - 0.15) * w / col,
+      y: -0.1 * h + (f + 0.5 + (Math.random() - 0.5) * 0.7) * h * 1.2 / fil,
+      s: base * (0.75 + Math.random() * 0.6), p: Math.random(), v: 1 + Math.random() * 0.35, o: (Math.random() - 0.5) * 40
+    });
+    bats.sort(function (m, n) { return m.s - n.s; }); // los grandes van delante
+
+    function cortina(e) { // fondo morado que sube junto con la oleada
+      var borde = h * 0.35, g;
+      if (entrando) {
+        var arriba = h - e * (h + borde);
+        g = ctx.createLinearGradient(0, arriba, 0, arriba + borde);
+        g.addColorStop(0, "rgba(" + FONDO + ",0)"); g.addColorStop(1, "rgb(" + FONDO + ")");
+        ctx.fillStyle = g; ctx.fillRect(0, arriba, w, borde);
+        ctx.fillStyle = "rgb(" + FONDO + ")"; ctx.fillRect(0, arriba + borde - 1, w, Math.max(0, h - arriba - borde + 1));
+      } else {
+        var abajo = h - e * (h + borde);
+        g = ctx.createLinearGradient(0, abajo, 0, abajo + borde);
+        g.addColorStop(0, "rgb(" + FONDO + ")"); g.addColorStop(1, "rgba(" + FONDO + ",0)");
+        ctx.fillStyle = g; ctx.fillRect(0, abajo, w, borde);
+        ctx.fillStyle = "rgb(" + FONDO + ")"; ctx.fillRect(0, 0, w, Math.max(0, abajo + 1));
+      }
+    }
+    function pintar() {
+      var k = t / dur, e = entrando ? k * k : 1 - (1 - k) * (1 - k); // acelera al salir y frena al llegar
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(23,13,38," + (1 - lejos) + ")"; ctx.fillRect(0, 0, w, h);
-      ctx.imageSmoothingEnabled = false;
-      bats.forEach(function (b) { dibujar(ctx, b.x + b.dx * w * lejos, b.y + (entrando ? 1 : -1) * lejos * (h + b.s), b.s, b.p + now / 500); });
-      if (k < 1) requestAnimationFrame(paso);
-      else if (alTerminar) alTerminar(cv);
-      else cv.remove();
+      cortina(e);
+      for (var i = 0; i < bats.length; i++) {
+        var b = bats[i], y = b.y + (entrando ? (1 - e) * 1.25 : -e * 1.4) * h * b.v;
+        if (y < -b.s || y > h + b.s) continue; // no dibujar lo que no se ve
+        dibujar(ctx, b.x + b.o * (entrando ? 1 - e : -e) * 3, y, b.s, b.p + t / 450);
+      }
+    }
+    function paso(now) {
+      // se avanza máximo 34 ms por cuadro: si la página va cargando, no da saltos
+      if (antes !== null) t = Math.min(dur, t + Math.min(34, now - antes));
+      antes = now;
+      pintar();
+      if (t < dur) requestAnimationFrame(paso);
+      else if (alTerminar) alTerminar();
+      else { cv.remove(); destapar(); }
     }
     document.body.appendChild(cv);
-    paso(performance.now());
+    html.classList.add("hw-pasando");
+    pintar();
+    if (!entrando) html.classList.remove("hw-llega"); // el lienzo ya tapa la pantalla
+    requestAnimationFrame(paso);
+  }
+
+  function precargar(url) {
+    var l = document.createElement("link"); l.rel = "prefetch"; l.href = url; document.head.appendChild(l);
   }
 
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || activo || sinMovimiento()) return;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || sinMovimiento() || !cuadros.length) return;
     if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return;
     var u = new URL(a.href, location.href);
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
-    e.preventDefault(); activo = true;
+    e.preventDefault();
+    if (activo) return;
+    activo = true;
+    precargar(u.href); // la página nueva se va descargando mientras pasan los murciélagos
     nube(true, function () {
       try { sessionStorage.setItem("murcis", "1"); } catch (err) {}
       location.href = u.href;
     });
   });
 
-  document.addEventListener("DOMContentLoaded", function () {
-    var viene = false;
-    try { viene = sessionStorage.getItem("murcis") === "1"; sessionStorage.removeItem("murcis"); } catch (e) {}
-    if (viene && !sinMovimiento()) (tex.complete && cuadros.length) ? nube(false) : tex.addEventListener("load", function () { nube(false); });
-  });
+  // Al llegar: se tapa la pantalla desde el primer momento, para que no parpadee la página antes de la oleada
+  var viene = false;
+  try { viene = sessionStorage.getItem("murcis") === "1"; sessionStorage.removeItem("murcis"); } catch (e) {}
+  if (viene && !sinMovimiento()) {
+    html.classList.add("hw-llega");
+    var seguro = setTimeout(destapar, 2000); // por si la textura no carga
+    var listo = function () {
+      if (!document.body || !cuadros.length || !html.classList.contains("hw-llega")) return;
+      clearTimeout(seguro); nube(false);
+    };
+    document.addEventListener("DOMContentLoaded", listo);
+    tex.addEventListener("load", listo);
+  }
   // al volver con el botón "atrás" no debe quedarse la nube
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     activo = false;
+    destapar();
     [].forEach.call(document.querySelectorAll(".hw-paso"), function (n) { n.remove(); });
   });
 })();
