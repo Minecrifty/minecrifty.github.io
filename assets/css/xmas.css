@@ -60,3 +60,29 @@ html.sin-efectos .head-ttt h1::before,
 html.sin-efectos .head-ttt .cover::after,
 html.sin-efectos .feat-card::before,
 html.sin-efectos .head-ttt ~ .section > .container::before { display: none !important; }
+
+/* ================= Halloween (html.halloween) ================= */
+html.halloween { --accent: #c2570c; --bg: #100c16; }
+html.halloween .eyebrow, html.halloween .mode-num { color: #ffa23a; }
+html.halloween .site-header { border-bottom-color: #7b45c9; }
+html.halloween .xmas-lights::before { background: #3a2752; }
+html.halloween .xmas-lights i { --c: #ff8a1f; }
+html.halloween .xmas-lights i:nth-child(even) { --c: #9b5cf0; }
+/* Calabaza junto al personaje de la portada */
+html.halloween .hero-art::before { content: ""; position: absolute; z-index: 2; right: 6%; bottom: 0; width: 15%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%234c8a2f' d='M5 0h2v3H5z'/%3E%3Cpath fill='%23f07c12' d='M2 3h8v1h1v1h1v5h-1v1h-1v1H2v-1H1v-1H0V5h1V4h1z'/%3E%3Cpath fill='%232a1200' d='M2 5h2v2H2zM8 5h2v2H8zM5 7h2v1H5zM2 8h1v1h2V8h2v1h2V8h1v2H9v1H3v-1H2z'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 14px rgba(255,138,31,.55)); }
+/* Página de TicTacToe: calabazas colgando, telarañas y cintas */
+html.halloween .head-ttt { position: relative; }
+html.halloween .page-ttt-balls { display: flex; position: absolute; left: 0; right: 0; top: 18px; height: 60px; justify-content: space-around; pointer-events: none; z-index: 1; }
+html.halloween .page-ttt-balls i { width: 28px; height: 28px; margin-top: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%234c8a2f' d='M5 0h2v3H5z'/%3E%3Cpath fill='%23f07c12' d='M2 3h8v1h1v1h1v5h-1v1h-1v1H2v-1H1v-1H0V5h1V4h1z'/%3E%3Cpath fill='%232a1200' d='M2 5h2v2H2zM8 5h2v2H8zM5 7h2v1H5zM2 8h1v1h2V8h2v1h2V8h1v2H9v1H3v-1H2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.halloween .page-ttt-balls i:nth-child(even) { margin-top: 30px; }
+html.halloween .head-ttt .cover, html.halloween .feat-card { position: relative; }
+html.halloween .head-ttt .cover::after, html.halloween .feat-card::before { content: ""; position: absolute; right: 0; top: 0; width: 46px; height: 46px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23e8e8f0' stroke-width='1'%3E%3Cpath d='M40 0L0 0M40 0L6 17M40 0L23 34M40 0V40M28 0Q30 5 29 6Q34 9 35 11Q37 12 40 12M16 0Q20 9 18 11Q27 15 29 22Q33 23 40 24'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .55; pointer-events: none; z-index: 2; }
+html.halloween .head-ttt .cover::after { width: 90px; height: 90px; }
+html.halloween .head-ttt ~ .section > .container::before { content: ""; display: block; height: 6px; margin-bottom: 2.5rem; border-radius: 3px; background: repeating-linear-gradient(135deg, #f07c12 0 10px, #4a2a75 10px 20px); }
+@media (max-width: 860px) {
+  html.halloween .page-ttt-balls { top: 14px; height: 32px; }
+  html.halloween .page-ttt-balls i { width: 16px; height: 16px; margin-top: 6px; }
+  html.halloween .page-ttt-balls i:nth-child(even) { margin-top: 14px; }
+  html.halloween .page-ttt-balls i:nth-child(n+6) { display: none; }
+}
+html.sin-efectos.halloween .hero-art::before { display: none; }
