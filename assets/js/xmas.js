@@ -151,8 +151,12 @@
   document.addEventListener("DOMContentLoaded", function () {
     lights();
     boton();
-    if (noche) adornos();
-    else {                       // muñeco de nieve
+    if (noche) {
+      adornos();
+      var ar = document.createElement("script");
+      ar.src = assets + "js/halloween/arana.js?v=1";
+      document.body.appendChild(ar);
+    } else {                       // muñeco de nieve
       var sc = document.createElement("script");
       sc.src = assets + "js/navidad/nieve.js?v=1";
       document.body.appendChild(sc);

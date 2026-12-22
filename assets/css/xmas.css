@@ -106,10 +106,13 @@ html.halloween .section > .container { position: relative; }
 html.halloween .section > .container::after { content: ""; position: absolute; right: 0; top: -12px; width: 48px; height: 48px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%234c8a2f' d='M5 0h2v3H5z'/%3E%3Cpath fill='%23f07c12' d='M2 3h8v1h1v1h1v5h-1v1h-1v1H2v-1H1v-1H0V5h1V4h1z'/%3E%3Cpath fill='%232a1200' d='M2 5h2v2H2zM8 5h2v2H8zM5 7h2v1H5zM2 8h1v1h2V8h2v1h2V8h1v2H9v1H3v-1H2z'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .85; pointer-events: none; }
 .hw-deco { pointer-events: none; }
 .hw-niebla { position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 2; background: linear-gradient(transparent, rgba(123,69,201,.28)); }
-.hw-aranas i { position: fixed; top: 72px; z-index: 90; width: 36px; height: 130px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9' shape-rendering='crispEdges'%3E%3Cpath fill='%232b1f3d' d='M3 2h6v5H3z'/%3E%3Cpath fill='%237b45c9' d='M0 1h2v1h1v2H2V3H1V2H0zM12 1h-2v1H9v2h1V3h1V2h1zM0 5h3v1H1v3H0zM12 5H9v1h2v3h1z'/%3E%3Cpath fill='%23ff3b30' d='M4 4h1v1H4zM7 4h1v1H7z'/%3E%3C/svg%3E") bottom / 36px 27px no-repeat, linear-gradient(#cfc8dc, #cfc8dc) top / 1px calc(100% - 20px) no-repeat; animation: hw-colgar 5s ease-in-out infinite; }
+.hw-aranas i { position: fixed; top: 72px; z-index: 90; width: 100px; height: 170px; visibility: hidden; animation: hw-colgar 5s ease-in-out infinite; }
+.hw-aranas i::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 46px; width: 1px; background: #cfc8dc; }
+.hw-aranas i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--arana) center / contain no-repeat; }
+html.hay-arana .hw-aranas i { visibility: visible; }
 .hw-aranas i:nth-child(1) { left: 1.5%; }
-.hw-aranas i:nth-child(2) { right: 2%; height: 220px; animation-delay: -2s; }
-.hw-aranas i:nth-child(3) { right: 9%; height: 90px; animation-delay: -3.5s; }
+.hw-aranas i:nth-child(2) { right: 2%; height: 270px; animation-delay: -2s; }
+.hw-aranas i:nth-child(3) { right: 10%; height: 125px; animation-delay: -3.5s; }
 @keyframes hw-colgar { 50% { translate: 0 18px; } }
 .hw-telas i { position: absolute; top: 100%; width: 120px; height: 120px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23e8e8f0' stroke-width='.8'%3E%3Cpath d='M40 0L0 0M40 0L6 17M40 0L23 34M40 0V40M28 0Q30 5 29 6Q34 9 35 11Q37 12 40 12M16 0Q20 9 18 11Q27 15 29 22Q33 23 40 24'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; }
 .hw-telas i:nth-child(1) { left: 0; transform: scaleX(-1); }
@@ -123,7 +126,7 @@ html.halloween .hero-art::before { display: none; }
 .hw-huerto { display: flex; justify-content: space-around; align-items: flex-end; padding: 1rem .5rem 0; overflow: hidden; }
 .hw-huerto i { flex: none; width: 44px; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%234c8a2f' d='M5 0h2v3H5z'/%3E%3Cpath fill='%23f07c12' d='M2 3h8v1h1v1h1v5h-1v1h-1v1H2v-1H1v-1H0V5h1V4h1z'/%3E%3Cpath fill='%232a1200' d='M2 5h2v2H2zM8 5h2v2H8zM5 7h2v1H5zM2 8h1v1h2V8h2v1h2V8h1v2H9v1H3v-1H2z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .hw-huerto i:nth-child(3n) { width: 28px; height: 28px; }
-@media (max-width: 860px) { .hw-huerto i:nth-child(n+7), .hw-aranas i:nth-child(3) { display: none; } .hw-aranas i { width: 24px; height: 80px; background-size: 24px 18px, 1px calc(100% - 14px); } .hw-luna { top: 2%; width: 60vw; } .hw-telas i { width: 70px; height: 70px; } }
+@media (max-width: 860px) { .hw-huerto i:nth-child(n+7), .hw-aranas i:nth-child(3) { display: none; } .hw-aranas i { width: 56px; height: 100px; } .hw-aranas i::before { bottom: 26px; } .hw-aranas i::after { height: 45px; } .hw-luna { top: 2%; width: 60vw; } .hw-telas i { width: 70px; height: 70px; } }
 html.sin-efectos .hw-deco, html.sin-efectos.halloween .section > .container::after { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .hw-aranas i { animation: none; } }
 
