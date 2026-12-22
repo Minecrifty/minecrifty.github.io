@@ -24,6 +24,7 @@
   var CONFETTI = ["#be1b8d", "#ff6ac9", "#ffd166", "#7cf0c9", "#ffffff"];
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var skinFija = "";   // skin de la figura que se está armando con figura()
   var stage = null, root = null, head = null, headFront = null, layer = null;
   var jumpEl = null, shadowEl = null, armR = null, armL = null, legR = null, legL = null;
   var state = "idle", celebrating = false, celTimer = 0, celResolve = null;
@@ -81,7 +82,7 @@
       s.marginLeft = U(-f[1] / 2);
       s.marginTop = U(-f[2] / 2);
       s.transform = f[3];
-      s.backgroundImage = "url(" + SKINS.normal + ")";
+      s.backgroundImage = "url(" + (skinFija || SKINS.normal) + ")";
       s.backgroundSize = U(64 * sx) + " " + U(64 * sy);
       s.backgroundPosition = U(-r[0] * sx) + " " + U(-r[1] * sy);
       c.appendChild(el);
@@ -104,24 +105,39 @@
     return l;
   }
 
+  /* Arma el cuerpo completo: mismas piezas para el panel de cuentas y para la portada */
+  function cuerpo() {
+    // x, y, ancho, alto, fondo (en píxeles de Minecraft) · origen de la skin base y de la capa exterior
+    return {
+      piernaDer: limb("mc-leg-r", 4, 20, 4, 12, 4, [0, 16], [0, 32], 0.5, "50% 0"),
+      piernaIzq: limb("mc-leg-l", 8, 20, 4, 12, 4, [16, 48], [0, 48], 0.5, "50% 0"),
+      cuerpo:    limb("mc-body", 4, 8, 8, 12, 4, [16, 16], [16, 32], 0.5, null),
+      brazoDer:  limb("mc-arm-r", 0, 8, 4, 12, 4, [40, 16], [40, 32], 0.5, "50% " + U(2)),
+      brazoIzq:  limb("mc-arm-l", 12, 8, 4, 12, 4, [32, 48], [48, 48], 0.5, "50% " + U(2)),
+      cabeza:    limb("mc-head", 4, 0, 8, 8, 8, [0, 0], [32, 0], 1, "50% 100%")
+    };
+  }
+
+  /* Una figura aparte con otra skin (la usa la portada). Devuelve el elemento y sus piezas. */
+  function figura(skinUrl) {
+    var antes = headFront, el = div("mc");
+    skinFija = skinUrl;
+    var piezas = cuerpo();
+    skinFija = "";
+    headFront = antes;
+    Object.keys(piezas).forEach(function (k) { el.appendChild(piezas[k]); });
+    return { el: el, piezas: piezas };
+  }
+
   function mount(el) {
     if (root) return;
     stage = el;
     var jump = div("mc-jump");
     root = div("mc");
-    // x, y, ancho, alto, fondo (en píxeles de Minecraft) · origen de la skin base y de la capa exterior
-    legR = limb("mc-leg-r", 4, 20, 4, 12, 4, [0, 16], [0, 32], 0.5, "50% 0");
-    legL = limb("mc-leg-l", 8, 20, 4, 12, 4, [16, 48], [0, 48], 0.5, "50% 0");
-    armR = limb("mc-arm-r", 0, 8, 4, 12, 4, [40, 16], [40, 32], 0.5, "50% " + U(2));
-    armL = limb("mc-arm-l", 12, 8, 4, 12, 4, [32, 48], [48, 48], 0.5, "50% " + U(2));
-    jump.appendChild(legR);
-    jump.appendChild(legL);
-    jump.appendChild(limb("mc-body", 4, 8, 8, 12, 4, [16, 16], [16, 32], 0.5, null));
-    jump.appendChild(armR);
-    jump.appendChild(armL);
+    var p = cuerpo();
+    legR = p.piernaDer; legL = p.piernaIzq; armR = p.brazoDer; armL = p.brazoIzq; head = p.cabeza;
+    Object.keys(p).forEach(function (k) { jump.appendChild(p[k]); });
     jumpEl = jump;
-    head = limb("mc-head", 4, 0, 8, 8, 8, [0, 0], [32, 0], 1, "50% 100%");
-    jump.appendChild(head);
     root.appendChild(jump);
 
     layer = div("mc-confetti-layer");
@@ -273,5 +289,5 @@
     bodyYaw = parseFloat(cs.getPropertyValue("--ry")) || 0;
   });
 
-  window.MCChar = { mount: mount, start: start, stop: stop, setState: setState, celebrate: celebrate, reset: reset };
+  window.MCChar = { figura: figura, mount: mount, start: start, stop: stop, setState: setState, celebrate: celebrate, reset: reset };
 })();

@@ -15,8 +15,6 @@ window.MC3D_CONFIG = {
     piernaIzq: [-80, 8, 0]
   },
 
-  gorroNavidad: true,   // gorro 3D en diciembre (false = solo lo que trae la skin)
-
   giro: -20,        // hacia dónde mira todo el personaje
   inclinacion: 8,   // cámara: positivo lo ve desde arriba
 
