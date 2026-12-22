@@ -15,6 +15,7 @@
 
   var modal = null, form = null, msg = null, lastFocus = null, busy = false;
   var st = null;   // cambios pendientes
+  var required = false;   // true: falta nametag o skin y el panel no se puede cerrar
 
   function el(tag, cls) {
     var n = document.createElement(tag);
@@ -22,7 +23,7 @@
     return n;
   }
   function freshState() {
-    return { avatarBlob: null, avatarUrl: "", avatarRemove: false, skinBlob: null, skinImg: null, skinRemove: false };
+    return { avatarBlob: null, avatarUrl: "", avatarRemove: false, skinBlob: null, skinImg: null };
   }
   function revoke() { if (st && st.avatarUrl) URL.revokeObjectURL(st.avatarUrl); }
 
@@ -36,9 +37,10 @@
       '<div class="auth-dialog profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title">' +
       '  <button type="button" class="auth-x" data-p-close data-i18n-attr="aria-label:auth.close" aria-label="Cerrar">×</button>' +
       '  <h2 id="profile-title" class="auth-title" data-i18n="profile.title">Tu perfil</h2>' +
+      '  <p class="pf-hint pf-required" data-i18n="profile.required.text" hidden></p>' +
       '  <p class="auth-msg" role="status" aria-live="polite" hidden></p>' +
       '  <form class="auth-form profile-form" novalidate>' +
-      '    <div class="pf-row">' +
+      '    <div class="pf-row pf-photo">' +
       '      <span class="avatar pf-avatar" aria-hidden="true"></span>' +
       '      <div class="pf-actions">' +
       '        <span class="pf-label mono" data-i18n="profile.photo">Foto de perfil</span>' +
@@ -50,7 +52,7 @@
       '      </div>' +
       '    </div>' +
       '    <label class="auth-field"><span data-i18n="profile.username">Nombre de usuario</span><input type="text" name="username" maxlength="32" autocomplete="nickname" required></label>' +
-      '    <label class="auth-field"><span data-i18n="profile.email">Correo electrónico</span><input type="email" name="email" readonly autocomplete="email"></label>' +
+      '    <label class="auth-field pf-email"><span data-i18n="profile.email">Correo electrónico</span><input type="email" name="email" readonly autocomplete="email"></label>' +
       '    <label class="auth-field"><span data-i18n="profile.gamertag">Nametag de Minecraft Bedrock</span><input type="text" name="gamertag" maxlength="20" autocomplete="off" spellcheck="false"><small class="pf-hint" data-i18n="profile.gamertag.hint"></small></label>' +
       '    <div class="pf-row pf-skin">' +
       '      <canvas class="pf-skin-canvas is-empty" width="16" height="32" aria-hidden="true"></canvas>' +
@@ -59,12 +61,12 @@
       '        <small class="pf-hint" data-i18n="profile.skin.hint"></small>' +
       '        <div class="pf-btns">' +
       '          <button type="button" class="pf-btn" data-p-skin data-i18n="profile.skin.upload">Subir skin</button>' +
-      '          <button type="button" class="pf-btn pf-btn-quiet" data-p-skin-remove data-i18n="profile.skin.remove">Quitar skin</button>' +
       '        </div>' +
       '        <input type="file" hidden accept="image/png" data-p-skin-input>' +
       '      </div>' +
       '    </div>' +
       '    <button type="submit" class="btn btn-primary auth-submit" data-i18n="profile.save">Guardar cambios</button>' +
+      '    <button type="button" class="auth-link" data-p-logout data-i18n="auth.logout" hidden>Cerrar sesión</button>' +
       '  </form>' +
       '</div>' +
       '</div>';
@@ -79,7 +81,7 @@
       if (q("[data-p-photo]")) return modal.querySelector("[data-p-photo-input]").click();
       if (q("[data-p-photo-remove]")) return removePhoto();
       if (q("[data-p-skin]")) return modal.querySelector("[data-p-skin-input]").click();
-      if (q("[data-p-skin-remove]")) return removeSkin();
+      if (q("[data-p-logout]")) { close(true); return A.signOut(); }
     });
     modal.querySelector("[data-p-photo-input]").addEventListener("change", onPhoto);
     modal.querySelector("[data-p-skin-input]").addEventListener("change", onSkin);
@@ -118,9 +120,10 @@
   }
 
   /* ---------------- Abrir / cerrar ---------------- */
-  function open() {
+  function open(mustComplete) {
     if (!A.user()) return;
     if (!modal) build();
+    setRequired(mustComplete === true);
     lastFocus = document.activeElement;
     revoke();
     st = freshState();
@@ -135,11 +138,30 @@
         else if (!modal.hidden) fill();
       });
     }
-    setTimeout(function () { form.username.focus(); }, 30);
+    setTimeout(function () { (required ? form.gamertag : form.username).focus(); }, 30);
   }
 
-  function close() {
-    if (!modal || modal.hidden) return;
+  function setRequired(on) {
+    required = on;
+    var title = modal.querySelector("#profile-title");
+    title.setAttribute("data-i18n", on ? "profile.required.title" : "profile.title");
+    [".pf-required", "[data-p-logout]"].forEach(function (s) { modal.querySelector(s).hidden = !on; });
+    [".auth-x", ".pf-photo", ".pf-email"].forEach(function (s) { modal.querySelector(s).hidden = on; });
+    applyText();
+  }
+
+  // Panel obligatorio: se abre solo cuando a la cuenta le falta el nametag o la skin
+  function openRequired() {
+    if (!A.user() || (required && modal && !modal.hidden)) return;
+    if (!modal) build();
+    if (!modal.hidden) close(true);
+    open(true);
+  }
+  document.addEventListener("profilerequired", openRequired);
+  document.addEventListener("authchange", function (e) { if (!e.detail.user) close(true); });
+
+  function close(force) {
+    if (!modal || modal.hidden || (required && force !== true)) return;
     modal.hidden = true;
     document.documentElement.classList.remove("auth-open");
     revoke();
@@ -155,18 +177,18 @@
   /* ---------------- Rellenar ---------------- */
   function profile() { return A.profile() || {}; }
   function hasAvatar() { return !!st.avatarBlob || (!st.avatarRemove && !!profile().avatar_url); }
-  function hasSkin() { return !!st.skinBlob || (!st.skinRemove && !!profile().skin_url); }
+  function hasSkin() { return !!st.skinBlob || !!profile().skin_url; }
 
   function fill() {
     var p = profile(), u = A.user();
     form.username.value = p.username || A.displayName();
     form.email.value = (u && u.email) || "";
-    form.gamertag.value = p.bedrock_gamertag || "";
+    form.gamertag.value = p.bedrock_gamertag || ((u && u.user_metadata) || {}).gamertag || "";
     paintPhoto();
     if (st.skinImg) drawSkin(st.skinImg);
-    else if (!st.skinRemove && p.skin_url) {
+    else if (p.skin_url) {
       var url = p.skin_url;
-      loadImage(url, true).then(function (img) { if (!modal.hidden && !st.skinBlob && !st.skinRemove) drawSkin(img); })
+      loadImage(url, true).then(function (img) { if (!modal.hidden && !st.skinBlob) drawSkin(img); })
         .catch(function () { clearSkin(); });
     } else clearSkin();
     refreshControls();
@@ -180,7 +202,6 @@
 
   function refreshControls() {
     modal.querySelector("[data-p-photo-remove]").hidden = !hasAvatar();
-    modal.querySelector("[data-p-skin-remove]").hidden = !hasSkin();
   }
 
   /* ---------------- Imágenes ---------------- */
@@ -258,18 +279,10 @@
         if (!blob || blob.size > 262144) throw new Error("size");
         st.skinBlob = blob;
         st.skinImg = c;
-        st.skinRemove = false;
         drawSkin(c);
         refreshControls();
       });
     }).catch(function () { showMsg(t("profile.err.skin"), "error"); });
-  }
-
-  function removeSkin() {
-    st.skinBlob = null; st.skinImg = null;
-    st.skinRemove = true;
-    clearSkin();
-    refreshControls();
   }
 
   /* Vista previa frontal de la skin (cabeza, torso, brazos y piernas, con capa exterior) */
@@ -344,7 +357,8 @@
     var username = form.username.value.trim();
     var gamertag = form.gamertag.value.trim();
     if (!username || Array.from(username).length > 32 || username.indexOf("@") >= 0) return showMsg(t("profile.err.username"), "error");
-    if (gamertag && !GAMERTAG_RE.test(gamertag)) return showMsg(t("profile.err.gamertag"), "error");
+    if (!GAMERTAG_RE.test(gamertag)) return showMsg(t(gamertag ? "profile.err.gamertag" : "auth.err.gamertag"), "error");
+    if (!hasSkin()) return showMsg(t("auth.err.skin"), "error");
 
     showMsg("");
     setBusy(true);
@@ -356,14 +370,13 @@
     if (st.avatarBlob) jobs = jobs.then(function () { return upload("avatars", uid + "/avatar", st.avatarBlob); }).then(function (u) { avatarUrl = u; });
     else if (st.avatarRemove) jobs = jobs.then(function () { avatarUrl = null; return removeFile("avatars", uid + "/avatar"); });
     if (st.skinBlob) jobs = jobs.then(function () { return upload("skins", uid + "/skin.png", st.skinBlob); }).then(function (u) { skinUrl = u; });
-    else if (st.skinRemove) jobs = jobs.then(function () { skinUrl = null; return removeFile("skins", uid + "/skin.png"); });
 
     jobs.then(function () {
       return A.client().from("profiles").upsert({
         id: uid,
         username: username,
         avatar_url: avatarUrl,
-        bedrock_gamertag: gamertag || null,
+        bedrock_gamertag: gamertag,
         skin_url: skinUrl
       }).select().single();
     }).then(function (res) {
@@ -371,6 +384,7 @@
       revoke();
       st = freshState();
       A.setProfile(res.data);
+      if (required) return close(true);
       fill();
       showMsg(t("profile.saved"), "ok");
     }).catch(function (err) {
@@ -379,5 +393,5 @@
     }).then(function () { setBusy(false); });
   }
 
-  window.MCProfile = { open: function () { A.ready().then(open, open); } };
+  window.MCProfile = { open: function () { A.ready().then(function () { open(); }, function () { open(); }); } };
 })();

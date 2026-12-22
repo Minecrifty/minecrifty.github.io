@@ -55,7 +55,7 @@
       '  <form class="auth-form" novalidate>' +
       '    <label class="auth-field" data-only="signup"><span data-i18n="auth.name">Nombre de usuario</span><input type="text" name="name" autocomplete="nickname" maxlength="32"></label>' +
       '    <label class="auth-field" data-only="signup"><span data-i18n="auth.gamertag">Nametag de Minecraft Bedrock</span><input type="text" name="gamertag" maxlength="20" autocomplete="off" spellcheck="false" required><small class="auth-hint" data-i18n="auth.gamertag.hint"></small></label>' +
-      '    <div class="auth-field auth-skin" data-only="signup"><span data-i18n="auth.skin">Skin de Minecraft (opcional)</span><div class="auth-skin-row"><button type="button" class="pf-btn" data-signup-skin data-i18n="profile.skin.upload">Subir skin</button><em class="auth-skin-name" data-signup-skin-name></em></div><input type="file" hidden accept="image/png" data-signup-skin-input></div>' +
+      '    <div class="auth-field auth-skin" data-only="signup"><span data-i18n="auth.skin">Skin de Minecraft</span><div class="auth-skin-row"><button type="button" class="pf-btn" data-signup-skin data-i18n="profile.skin.upload">Subir skin</button><em class="auth-skin-name" data-signup-skin-name></em></div><input type="file" hidden accept="image/png" data-signup-skin-input></div>' +
       '    <label class="auth-field" data-only="login signup"><span data-email-label>Correo electrónico</span><input type="email" name="email" autocomplete="email" required></label>' +
       '    <label class="auth-field"><span data-i18n="auth.password">Contraseña</span><input type="password" name="password" minlength="8" autocomplete="current-password" required></label>' +
       '    <button type="submit" class="btn btn-primary auth-submit"></button>' +
@@ -167,6 +167,10 @@
     document.documentElement.classList.remove("auth-open");
     if (window.MCChar) MCChar.reset();
     modal.querySelector("form").reset();
+    if (!user) signupSkin = null;
+    modal.querySelector("[data-signup-skin-name]").textContent = signupSkin ? modal.querySelector("[data-signup-skin-name]").textContent : "";
+    // Al salir de "nueva contraseña" se vuelve a revisar que el perfil esté completo
+    if (mode === "recover") { mode = "login"; setTimeout(enforceProfile, 0); }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -211,10 +215,14 @@
     }, 0);
   }
 
+  var loading = null, loadingUid = null;
   function loadProfile() {
     if (!client || !user) return Promise.resolve(null);
     var uid = user.id;
-    return client.from("profiles").select("*").eq("id", uid).maybeSingle().then(function (res) {
+    if (loading && loadingUid === uid) return loading;   // evita que dos cargas a la vez se pisen
+    loadingUid = uid;
+    var done = function (v) { if (loadingUid === uid) loading = null; return v; };
+    loading = client.from("profiles").select("*").eq("id", uid).maybeSingle().then(function (res) {
       if (!user || user.id !== uid) return null;
       if (res.error) throw res.error;
       profile = res.data || null;
@@ -222,9 +230,19 @@
       saveHint();
       renderUser();
       document.dispatchEvent(new CustomEvent("profilechange", { detail: { profile: profile } }));
-      finishSignup();
-      return profile;
-    }).catch(function () { profileFailed = true; return null; });
+      return finishSignup().then(function () { enforceProfile(); return profile; });
+    }).catch(function () { profileFailed = true; return null; }).then(done);
+    return loading;
+  }
+
+  // Nametag y skin son obligatorios sin importar cómo se creó la cuenta (correo o Google)
+  function enforceProfile() {
+    if (!user || profileFailed) return;                        // sin poder leer el perfil no se sabe qué falta
+    if (modal && !modal.hidden && mode === "recover") return;  // primero que termine de cambiar la contraseña
+    if (profile && profile.bedrock_gamertag && profile.skin_url) return;
+    if (/\/privacidad\//.test(location.pathname)) return;      // el aviso de privacidad se puede leer siempre
+    closeModal();
+    document.dispatchEvent(new CustomEvent("profilerequired"));
   }
 
   // Al iniciar sesión o registrarse con éxito: el personaje festeja y luego se cierra el panel
@@ -313,11 +331,11 @@
   }
 
   // Sin sesión todavía (falta confirmar el correo): la skin espera en este navegador hasta el primer inicio de sesión
-  function stashSkin() {
+  function stashSkin(email) {
     if (!signupSkin) return Promise.resolve();
     return new Promise(function (ok) {
       var r = new FileReader();
-      r.onload = function () { try { localStorage.setItem(SKIN_KEY, r.result); } catch (e) {} ok(); };
+      r.onload = function () { try { localStorage.setItem(SKIN_KEY, JSON.stringify({ email: email.toLowerCase(), data: r.result })); } catch (e) {} ok(); };
       r.onerror = function () { ok(); };
       r.readAsDataURL(signupSkin);
     });
@@ -329,8 +347,12 @@
     var uid = user.id;
     var tag = ((user.user_metadata || {}).gamertag || "").trim();
     var pending = null;
-    try { pending = localStorage.getItem(SKIN_KEY); } catch (e) {}
+    try {
+      var saved = JSON.parse(localStorage.getItem(SKIN_KEY) || "null");
+      if (saved && saved.email === String(user.email || "").toLowerCase()) pending = saved.data;
+    } catch (e) {}
     var blob = signupSkin;
+    if (profile && profile.skin_url) blob = pending = null;   // no se reemplaza una skin que ya existe
     if (!blob && pending) {
       try {
         var bin = atob(pending.split(",")[1] || ""), arr = new Uint8Array(bin.length);
@@ -409,6 +431,7 @@
     if (!name || Array.from(name).length > 32 || name.indexOf("@") >= 0) return showMsg(t("auth.err.username"), "error");
     var gamertag = f.gamertag.value.trim();
     if (!GAMERTAG_RE.test(gamertag)) return showMsg(t("auth.err.gamertag"), "error");
+    if (!signupSkin) return showMsg(t("auth.err.skin"), "error");
     if (!emailOk) return showMsg(t("auth.err.email"), "error");
     if (pass.length < 8) return showMsg(t("auth.err.weak"), "error");
 
@@ -425,7 +448,7 @@
         // Con la confirmación por correo activada, un correo ya registrado devuelve un usuario sin identidades
         if (d.user && d.user.identities && d.user.identities.length === 0) throw { code: "user_already_exists" };
         if (d.session) return finishSignup().then(celebrateAndClose);
-        stashSkin().then(function () { showMsg(t("auth.confirm.sent"), "ok"); });
+        stashSkin(email).then(function () { showMsg(t("auth.confirm.sent"), "ok"); });
       });
     });
   }
@@ -627,6 +650,7 @@
     paintAvatar: paintAvatar,
     setProfile: function (p) { profile = p; saveHint(); renderUser(); },
     reloadProfile: loadProfile,
+    signOut: signOut,
     profileFailed: function () { return profileFailed; },
     t: t
   };

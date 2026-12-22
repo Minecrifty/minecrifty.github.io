@@ -467,6 +467,7 @@ html.has-user .auth-split, html.has-user .nav-auth { display: none !important; }
 .pf-skin-canvas.is-empty { border: 2px dashed var(--line-strong); border-radius: 6px; }
 .auth-field input[readonly] { opacity: 0.65; cursor: default; }
 .auth-field .pf-hint { text-transform: none; letter-spacing: 0; font-family: var(--font); }
+.pf-required { margin-bottom: 1rem; }
 .pf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 /* ---------- Personaje 3D junto al panel ---------- */
 .auth-wrap { position: relative; z-index: 1; margin: auto; display: flex; flex-direction: column; align-items: center; width: min(100%, 410px); }
