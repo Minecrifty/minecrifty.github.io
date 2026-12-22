@@ -9,6 +9,11 @@ html.xmas .site-header { border-bottom-color: var(--xmas-green); }
 
 .xmas-snow { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
 
+/* Nieve acumulada y muñeco (navidad/nieve.js) */
+.xmas-suelo { position: fixed; left: 0; top: 0; z-index: 140; pointer-events: none; image-rendering: pixelated; }
+.fx-toggle.xmas-reset { left: auto; right: 12px; }
+html.sin-efectos .xmas-suelo, html.sin-efectos .xmas-reset, html.auth-open .xmas-reset { display: none; }
+
 /* Luces colgando bajo la barra */
 .xmas-lights { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; height: 18px; overflow: hidden; pointer-events: none; }
 .xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: #2a4a35; }

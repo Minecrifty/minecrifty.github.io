@@ -152,6 +152,11 @@
     lights();
     boton();
     if (noche) adornos();
+    else {                       // muñeco de nieve
+      var sc = document.createElement("script");
+      sc.src = assets + "js/navidad/nieve.js?v=1";
+      document.body.appendChild(sc);
+    }
     snow();
     var wave = document.querySelector(".hero-art .wave");
     if (wave && !noche) wave.src = assets + "img/minecrifty-wave-navidad.webp";
