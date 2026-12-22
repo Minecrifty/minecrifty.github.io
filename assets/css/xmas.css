@@ -48,3 +48,9 @@ html.xmas .head-ttt ~ .section > .container::before { content: ""; display: bloc
   html.xmas .page-ttt-balls i { width: 14px; height: 26px; }
   html.xmas .page-ttt-balls i:nth-child(even) { height: 34px; }
 }
+
+/* Botón para quitar los efectos (nieve y luces que parpadean) */
+.fx-toggle { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 160; padding: 0.5rem 0.8rem; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: #16171c; color: #fff; font-size: 0.75rem; cursor: pointer; }
+.fx-toggle:hover { border-color: #fff; }
+html.auth-open .fx-toggle { display: none; }
+html.sin-efectos .xmas-snow, html.sin-efectos .xmas-lights { display: none; }

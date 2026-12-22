@@ -1,18 +1,44 @@
-/* Minecrifty Web — versión navideña. Se enciende sola del 1 al 31 de diciembre (fecha del visitante).
- * Para probarla en otra fecha agrega ?navidad=1 a la dirección; con ?navidad=0 se apaga (dura hasta cerrar la pestaña).
+/* Minecrifty Web — festividades. Se encienden solas según la fecha del visitante:
+ *   1 = Navidad (1 al 31 de diciembre) · 2 = Halloween (1 de octubre al 3 de noviembre) · 3 = ninguna
+ * Para probar una, agrega ?festividad=1, 2 o 3 a la dirección (dura hasta cerrar la pestaña).
  * Va en el <head> para que los colores se apliquen antes de pintar la página. */
 (function () {
   "use strict";
   var force = null;
   try {
-    var q = /[?&]navidad=([01])/.exec(location.search);
-    if (q) sessionStorage.setItem("xmas", q[1]);
-    force = q ? q[1] : sessionStorage.getItem("xmas");
+    var q = /[?&]festividad=([123])(?!\d)/.exec(location.search);
+    if (q) sessionStorage.setItem("festividad", q[1]);
+    force = q ? q[1] : sessionStorage.getItem("festividad");
   } catch (e) {}
-  if (!(force === "1" || (force !== "0" && new Date().getMonth() === 11))) return;   // 11 = diciembre
+  var hoy = new Date(), mes = hoy.getMonth();   // 0 = enero
+  var fiesta = +force || (mes === 11 ? 1 : (mes === 9 || (mes === 10 && hoy.getDate() <= 3)) ? 2 : 3);
 
   var html = document.documentElement;
+  if (fiesta === 2) html.classList.add("halloween");   // la decoración de Halloween está pendiente
+  if (fiesta !== 1) return;
   html.classList.add("xmas");
+
+  var sinEfectos = false;
+  try { sinEfectos = localStorage.getItem("sinEfectos") === "1"; } catch (e) {}
+  if (sinEfectos) html.classList.add("sin-efectos");
+
+  function boton() {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fx-toggle mono";
+    function pintar() {
+      var off = html.classList.contains("sin-efectos"), en = html.lang === "en";
+      b.textContent = off ? (en ? "Turn effects on" : "Activar efectos") : (en ? "Turn effects off" : "Quitar efectos");
+    }
+    b.addEventListener("click", function () {
+      var off = html.classList.toggle("sin-efectos");
+      try { localStorage.setItem("sinEfectos", off ? "1" : "0"); } catch (e) {}
+      pintar();
+    });
+    new MutationObserver(pintar).observe(html, { attributes: true, attributeFilter: ["lang"] });
+    pintar();
+    document.body.appendChild(b);
+  }
   var self = document.currentScript.src;
   var assets = self.replace(/js\/xmas\.js.*$/, "");
 
@@ -46,6 +72,7 @@
     function frame(now) {
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       ctx.clearRect(0, 0, w, h);
+      if (html.classList.contains("sin-efectos")) { requestAnimationFrame(frame); return; }
       ctx.fillStyle = "#fff";
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
@@ -63,6 +90,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     lights();
+    boton();
     snow();
     var wave = document.querySelector(".hero-art .wave");
     if (wave) wave.src = assets + "img/minecrifty-wave-navidad.webp";
