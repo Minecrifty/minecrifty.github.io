@@ -22,13 +22,32 @@
   try { sinEfectos = localStorage.getItem("sinEfectos") === "1"; } catch (e) {}
   if (sinEfectos) html.classList.add("sin-efectos");
 
+  // Halloween: telarañas, arañas, niebla, luna y calabazas en todas las páginas
+  function adornos() {
+    function poner(padre, clase, n) {
+      if (!padre) return;
+      var d = document.createElement("div");
+      d.className = "hw-deco " + clase;
+      d.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < (n || 0); i++) d.appendChild(document.createElement("i"));
+      padre.appendChild(d);
+    }
+    poner(document.body, "hw-niebla");
+    poner(document.body, "hw-aranas", 3);
+    poner(document.querySelector(".site-header"), "hw-telas", 2);
+    poner(document.querySelector(".hero"), "hw-luna");
+    poner(document.querySelector(".hero-art"), "hw-calabazas", 3);
+    poner(document.querySelector(".site-footer"), "hw-huerto", 14);
+  }
+
   function boton() {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "fx-toggle mono";
     function pintar() {
       var off = html.classList.contains("sin-efectos"), en = html.lang === "en";
-      b.textContent = off ? (en ? "Turn effects on" : "Activar efectos") : (en ? "Turn effects off" : "Quitar efectos");
+      var s = noche ? (en ? " & scares" : " y sustos") : "";
+      b.textContent = off ? (en ? "Turn on effects" : "Activar efectos") + s : (en ? "Turn off effects" : "Quitar efectos") + s;
     }
     b.addEventListener("click", function () {
       var off = html.classList.toggle("sin-efectos");
@@ -55,7 +74,6 @@
   // Halloween: hojas secas que caen y algunos murciélagos que cruzan
   function murcielagos(cv) {
     var ctx = cv.getContext("2d"), w = 0, h = 0, last = 0, hojas = [], bats = [];
-    var FORMA = ["X.........X", "XX..X.X..XX", "XXXXXXXXXXX", "X.XXXXXXX.X", "....X.X...."];
     function hoja(dondeSea) {
       return { x: Math.random() * w, y: dondeSea ? Math.random() * h : -6, s: 3 + Math.floor(Math.random() * 3), v: 20 + Math.random() * 30, p: Math.random() * 6.3,
         c: ["#ff8a1f", "#c9560c", "#8a4b1d"][Math.floor(Math.random() * 3)] };
@@ -77,15 +95,11 @@
         if (f.y > h) f = hojas[i] = hoja(false);
         ctx.globalAlpha = 0.7; ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
       });
-      ctx.globalAlpha = 0.85; ctx.fillStyle = "#8d5bd6";
+      ctx.globalAlpha = 0.95; ctx.imageSmoothingEnabled = false;
       bats.forEach(function (b, i) {
-        b.x += b.v * dt; b.p += dt * 9;
-        if (b.x > w + 40) b = bats[i] = bat();
-        var ala = Math.sin(b.p) * 1.5;
-        FORMA.forEach(function (fila, y) {
-          for (var x = 0; x < fila.length; x++) if (fila[x] === "X")
-            ctx.fillRect(Math.round(b.x + x * b.s), Math.round(b.y + y * b.s + Math.sin(b.p / 4) * 8 + (Math.abs(x - 5) / 5) * ala * b.s), b.s, b.s);
-        });
+        b.x += b.v * dt; b.p += dt;
+        if (b.x > w + 100) b = bats[i] = bat();
+        if (window.MCBat) window.MCBat.dibujar(ctx, b.x, b.y + Math.sin(b.p * 2) * 10, 30 + b.s * 14, b.p);
       });
     }
     addEventListener("resize", resize);
@@ -133,6 +147,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     lights();
     boton();
+    if (noche) adornos();
     snow();
     var wave = document.querySelector(".hero-art .wave");
     if (wave && !noche) wave.src = assets + "img/minecrifty-wave-navidad.webp";

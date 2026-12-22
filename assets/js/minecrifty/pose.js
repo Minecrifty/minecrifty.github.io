@@ -3,6 +3,7 @@ window.MC3D_CONFIG = {
   // Skins PNG de 64×64 (rutas desde assets/)
   skin: "img/skin/normal.png",
   skinNavidad: "img/skin/navidad/normal.png",
+  skinHalloween: "img/skin/halloween/normal.png",
 
   // Giros en grados [x, y, z] de cada pieza
   // x negativo = hacia delante · z = hacia los lados (en el brazo derecho, negativo lo levanta)

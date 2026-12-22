@@ -19,6 +19,7 @@
   var base = script && script.src ? script.src.replace(/js\/char\.js.*$/, "img/skin/") : "/assets/img/skin/";
   // En la versión navideña (html.xmas, ver xmas.js) se usan las skins de img/skin/navidad/
   if (document.documentElement.classList.contains("xmas")) base += "navidad/";
+  if (document.documentElement.classList.contains("halloween")) base += "halloween/";
   var SKINS = { normal: base + "normal.png", closed: base + "closed.png", curious: base + "curious.png" };
   var FACE = { idle: "normal", curious: "curious", closed: "closed", celebrate: "normal" };
   var CONFETTI = ["#be1b8d", "#ff6ac9", "#ffd166", "#7cf0c9", "#ffffff"];

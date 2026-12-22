@@ -5,7 +5,9 @@
   var img = document.querySelector(".hero-art .wave"), C = window.MC3D_CONFIG;
   if (!img || !C || !window.MCChar || !window.MCChar.figura) return;
   var assets = document.currentScript.src.replace(/js\/minecrifty\/portada\.js.*$/, "");
-  var url = assets + (document.documentElement.classList.contains("xmas") ? C.skinNavidad : C.skin);
+  var clases = document.documentElement.classList;
+  var fiesta = clases.contains("xmas") || clases.contains("halloween");
+  var url = assets + (clases.contains("xmas") ? C.skinNavidad : clases.contains("halloween") ? C.skinHalloween : C.skin);
 
   // pose.js usa "y hacia arriba"; en CSS la y va hacia abajo, por eso se invierten x y z
   function giro(r) { return "rotateZ(" + -r[2] + "deg) rotateY(" + r[1] + "deg) rotateX(" + -r[0] + "deg)"; }
@@ -32,7 +34,7 @@
     window.addEventListener("resize", medir);
 
     var s = C.saludo || {}, pieza = f.piezas[s.pieza];
-    if (pieza && s.amplitud && s.segundos && pieza.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!fiesta && pieza && s.amplitud && s.segundos && pieza.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       var r = C.pose[s.pieza] || [0, 0, 0];
       pieza.animate(
         [{ transform: giro([r[0], r[1], r[2] - s.amplitud]) }, { transform: giro([r[0], r[1], r[2] + s.amplitud]) }],
