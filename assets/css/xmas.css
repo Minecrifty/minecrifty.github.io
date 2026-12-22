@@ -54,3 +54,9 @@ html.xmas .head-ttt ~ .section > .container::before { content: ""; display: bloc
 .fx-toggle:hover { border-color: #fff; }
 html.auth-open .fx-toggle { display: none; }
 html.sin-efectos .xmas-snow, html.sin-efectos .xmas-lights { display: none; }
+/* Sin efectos: también se quitan los adornos de la página de TicTacToe */
+html.sin-efectos .page-ttt-balls,
+html.sin-efectos .head-ttt h1::before,
+html.sin-efectos .head-ttt .cover::after,
+html.sin-efectos .feat-card::before,
+html.sin-efectos .head-ttt ~ .section > .container::before { display: none !important; }
