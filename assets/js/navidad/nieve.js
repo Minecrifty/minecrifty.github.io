@@ -7,126 +7,212 @@
   var html = document.documentElement;
   var assets = document.currentScript.src.replace(/js\/navidad\/nieve\.js.*$/, "");
   var tex = new Image(), zan = new Image();
-  var cv, g, W = 0, H = 0, E = 5, mano = null, comerClick = false;
-  var BOLAS = [{ y: 0.5, l: 11, uv: [0, 36], d: 12 }, { y: 11.5, l: 9, uv: [0, 16], d: 10 }, { y: 20.5, l: 7, uv: [0, 0], d: 8 }];
-  var GIROS = [-0.55, 0, 0.55], MAX = 4;
-  var est = { nieve: 8, munecos: [], zanahorias: [0.14, 0.33, 0.66, 0.86] }; // posiciones como fracción del ancho
-  try { est = JSON.parse(sessionStorage.getItem("nieve")) || est; } catch (e) {}
-  function guardar() { try { sessionStorage.setItem("nieve", JSON.stringify(est)); } catch (e) {} }
+  var cv, g, W = 0, H = 0, E = 6, mano = null, comerClick = false, trozos = [], panel, aviso, limpio;
+  var LADOS = [11, 9.5, 8.2, 7.2, 6.4, 5.8], MAX_BOLAS = 6, MAX = 4, COSTO = 4, GIROS = [-0.55, 0, 0.55];
+  var COLORES = ["#d62430", "#2f9e5b", "#2f6fe0", "#f0c020"];
+  function inicial() {
+    return { nieve: 24, munecos: [], suelo: [["zanahoria", 0, 0.12], ["palo", 0, 0.24], ["palo", 1, 0.36], ["zanahoria", 0, 0.64], ["palo", 2, 0.76], ["palo", 1, 0.88]]
+      .map(function (a) { return { t: a[0], v: a[1], x: a[2] }; }) };
+  }
+  var est = inicial(), hoyos = [];
+  try { est = JSON.parse(sessionStorage.getItem("nieve2")) || est; } catch (e) {}
+  function guardar() { try { sessionStorage.setItem("nieve2", JSON.stringify(est)); } catch (e) {} }
 
-  function suelo() { return H - est.nieve * 0.7; }
-  function altura(x) { return est.nieve * (1 + 0.16 * Math.sin(x / 47) + 0.1 * Math.sin(x / 19 + 2)); }
+  function altura(x) {
+    var h = est.nieve * (1 + 0.16 * Math.sin(x / 47) + 0.1 * Math.sin(x / 19 + 2));
+    hoyos.forEach(function (o) { var d = Math.abs(x - o.x) / 60; if (d < 1) h -= o.p * (1 - d * d); });
+    return Math.max(4, h);
+  }
+  function base() { return H - 14; }
+  function abajo(n) { for (var y = 0.3, i = 0; i < n; i++) y += LADOS[i] - 0.2; return y; }
 
   /* ---------- Dibujo ---------- */
-  // caja con textura estilo Minecraft; las medidas van en píxeles del modelo, con el pie del muñeco en (0, 0)
-  function caja(caras, x, y, z, w, h, d, tw, th, td, u, v) {
-    var x2 = x + w, y2 = y + h, z2 = z + d, x1 = x, z1 = z;
-    caras.push(
-      { p: [[x1, y2, z2], [x2, y2, z2], [x1, y, z2]], t: [u + td, v + td, tw, th], s: 0 },
-      { p: [[x2, y2, z1], [x1, y2, z1], [x2, y, z1]], t: [u + td * 2 + tw, v + td, tw, th], s: 0.25 },
-      { p: [[x1, y2, z1], [x1, y2, z2], [x1, y, z1]], t: [u, v + td, td, th], s: 0.18 },
-      { p: [[x2, y2, z2], [x2, y2, z1], [x2, y, z2]], t: [u + td + tw, v + td, td, th], s: 0.18 },
-      { p: [[x1, y2, z1], [x2, y2, z1], [x1, y2, z2]], t: [u + td, v, tw, td], s: 0 });
-  }
   function proyectar(p, giro) {
     var c = Math.cos(giro), s = Math.sin(giro), x = p[0] * c + p[2] * s, z = -p[0] * s + p[2] * c;
-    var k = 0.2, y = p[1];
-    return [x, y * Math.cos(k) - z * Math.sin(k), y * Math.sin(k) + z * Math.cos(k)];
+    return [x, p[1] * 0.98 - z * 0.2, p[1] * 0.2 + z * 0.98];
   }
-  function muneco(px, py, n, giro, nariz, escala) {
-    var caras = [], e = E * (escala || 1);
-    for (var i = 0; i < n; i++) {
-      var b = BOLAS[i];
-      caja(caras, -b.l / 2, b.y, -b.l / 2, b.l, b.l, b.l, b.d, b.d, b.d, b.uv[0], b.uv[1]);
-    }
-    caras.forEach(function (c) { c.q = c.p.map(function (p) { return proyectar(p, giro); }); c.z = (c.q[1][2] + c.q[2][2]) / 2; });
-    function cara(c) {
-      var q = c.q.map(function (p) { return [px + p[0] * e, py - p[1] * e]; }), t = c.t;
-      // se descartan las caras que miran hacia atrás
-      if ((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) <= 0) return;
-      g.setTransform((q[1][0] - q[0][0]) / t[2], (q[1][1] - q[0][1]) / t[2], (q[2][0] - q[0][0]) / t[3], (q[2][1] - q[0][1]) / t[3], q[0][0], q[0][1]);
-      g.drawImage(tex, t[0], t[1], t[2], t[3], 0, 0, t[2] + 0.04, t[3] + 0.04);
-      if (c.s) { g.fillStyle = "rgba(30,45,80," + c.s + ")"; g.fillRect(0, 0, t[2], t[3]); }
-      g.setTransform(1, 0, 0, 1, 0, 0);
-    }
-    function brazo(lado) { // palo del modelo oficial (12×2×2, textura en 32,0)
-      var a = [], c = Math.cos(giro), hombro = proyectar([lado * 4, 18.5, 0], giro);
-      caja(a, 0, -0.75, -0.75, 11, 1.5, 1.5, 12, 2, 2, 32, 0);
-      g.save();
-      g.translate(px + hombro[0] * e, py - hombro[1] * e);
-      g.scale(lado * c, 1); g.rotate(-0.38);
-      g.drawImage(tex, 34, 2, 12, 2, 0, -0.9 * e, 11 * e, 1.8 * e);
-      g.restore();
-    }
-    var atras = giro > 0 ? 1 : -1;
-    var orden = caras.sort(function (a, b) { return a.z - b.z; });
-    if (n > 1) brazo(atras);
-    orden.forEach(cara);
-    if (n > 1) brazo(-atras);
-    if (nariz && n === 3) {
-      var p = proyectar([0, 23.3, 3.6], giro), largo = 5.5 * e;
-      g.save();
-      g.translate(px + p[0] * e, py - p[1] * e);
-      g.scale(giro < 0 ? -1 : 1, 1);
-      // la punta del dibujo mira abajo-izquierda: se gira para que salga hacia un lado de la cara, sin las hojas
-      g.rotate(-2.36 + 0.3);
-      var u = largo / 9;
-      g.drawImage(zan, 0, 6, 10, 10, -8 * u, -2 * u, 10 * u, 10 * u);
-      g.restore();
-    }
+  // cara de 3 esquinas (arriba-izq, arriba-der, abajo-izq): con textura [u, v, ancho, alto] o de un color
+  function plano(o, p, relleno, sombra) {
+    var q = p.map(function (v) { var r = proyectar(v, o.giro); return [o.x + r[0] * o.e, o.y - r[1] * o.e]; });
+    var ax = q[1][0] - q[0][0], ay = q[1][1] - q[0][1], bx = q[2][0] - q[0][0], by = q[2][1] - q[0][1];
+    if (ax * by - ay * bx <= 0) return;                 // mira hacia atrás
+    var t = typeof relleno === "string" ? null : relleno, w = t ? t[2] : 1, h = t ? t[3] : 1;
+    g.save();
+    g.transform(ax / w, ay / w, bx / h, by / h, q[0][0], q[0][1]);
+    if (t) g.drawImage(limpio, t[0], t[1], w, h, 0, 0, w * 1.005, h * 1.005);
+    else { g.fillStyle = relleno; g.fillRect(0, 0, w, h); }
+    if (sombra) { g.fillStyle = "rgba(20,35,70," + sombra + ")"; g.fillRect(0, 0, w, h); }
+    g.restore();
   }
-  function zanahoria(x, y, t) { g.drawImage(zan, x - t / 2, y - t / 2, t, t); }
+  function caja(o, x, y, z, w, h, d, color, uv) {
+    var x2 = x + w, y2 = y + h, z2 = z + d, n = uv && uv[2], u = uv && uv[0], v = uv && uv[1];
+    function r(a, b) { return uv ? [a, b, n, n] : color; }
+    plano(o, [[x, y2, z2], [x2, y2, z2], [x, y, z2]], r(u + n, v + n), 0);
+    plano(o, [[x2, y2, z], [x, y2, z], [x2, y, z]], r(u + 3 * n, v + n), 0.3);
+    plano(o, [[x, y2, z], [x, y2, z2], [x, y, z]], r(u, v + n), 0.2);
+    plano(o, [[x2, y2, z2], [x2, y2, z], [x2, y, z2]], r(u + 2 * n, v + n), 0.2);
+    plano(o, [[x, y2, z], [x2, y2, z], [x, y2, z2]], r(u + n, v), 0);
+  }
+  function punto(o, x, y, z, t, color) { plano(o, [[x, y + t, z], [x + t, y + t, z], [x, y, z]], color); }
+  // palito: 0 corto y liso, 1 con una ramita, 2 largo con tres dedos
+  function palo(x, y, dir, v, e, ang) {
+    var largo = [8, 11, 14][v];
+    function tramo(px, a, l, gr) { g.save(); g.translate(px, 0); g.rotate(a); g.drawImage(tex, 34, 2, 12, 2, 0, -gr / 2 * e, l * e, gr * e); g.restore(); }
+    g.save(); g.translate(x, y); g.scale(dir, 1); g.rotate(ang);
+    tramo(0, 0, largo, [1.8, 1.4, 1.2][v]);
+    if (v === 1) tramo(6.5 * e, -0.8, 4, 1);
+    if (v === 2) { tramo(10 * e, -0.7, 4, 0.8); tramo(10 * e, 0.7, 4, 0.8); tramo(5 * e, -1, 3, 0.8); }
+    g.restore();
+  }
+  function sombrero(o, y, l, v) {
+    var a = l + 2.4, c = l * 0.72;
+    caja(o, -a / 2, y, -a / 2, a, 0.9, a, "#17171c");
+    caja(o, -c / 2, y + 0.9, -c / 2, c, 4.6, c, "#22222a");
+    caja(o, -c / 2 - 0.15, y + 0.9, -c / 2 - 0.15, c + 0.3, 1.3, c + 0.3, COLORES[v]);
+  }
+  function bufanda(o, y, l, v) {
+    var a = l + 0.8;
+    caja(o, -a / 2, y - 0.9, -a / 2, a, 1.7, a, COLORES[v]);
+    caja(o, l * 0.12, y - 4.6, a / 2 - 0.4, 1.9, 4, 0.8, COLORES[v]);
+    plano(o, [[l * 0.12, y - 3.4, a / 2 + 0.45], [l * 0.12 + 1.9, y - 3.4, a / 2 + 0.45], [l * 0.12, y - 4, a / 2 + 0.45]], "#fff");
+  }
+  function nariz(x, y, e, dir) {
+    var u = 5.5 * e / 9;
+    g.save(); g.translate(x, y); g.scale(dir, 1); g.rotate(-2.06);
+    g.drawImage(zan, 0, 6, 10, 10, -8 * u, -2 * u, 10 * u, 10 * u);
+    g.restore();
+  }
+  function cara(o, y, l) { // ojos y boca del gólem oficial (cabeza, cara de 8×8 en 8,8)
+    var k = l / 8, d = tex.ojos;
+    d.forEach(function (p) { punto(o, -l / 2 + p[0] * k, y + l - (p[1] + 1) * k, l / 2 + 0.05, k, "#14141a"); });
+  }
+  function muneco(m) {
+    var o = { x: m.x * W, y: base(), e: E, giro: GIROS[m.g] }, atras = o.giro > 0 ? 1 : -1, n = m.bolas.length;
+    function brazos(lado) {
+      m.bolas.forEach(function (b, i) {
+        var v = lado < 0 ? b.izq : b.der;
+        if (v == null) return;
+        var p = proyectar([lado * LADOS[i] * 0.42, abajo(i) + LADOS[i] * 0.6, 0], o.giro);
+        palo(o.x + p[0] * E, o.y - p[1] * E, lado * Math.cos(o.giro), v, E, -0.38);
+      });
+    }
+    brazos(atras);
+    m.bolas.forEach(function (b, i) {
+      var l = LADOS[i], y = abajo(i), d = i ? 10 : 12;
+      caja(o, -l / 2, y, -l / 2, l, l, l, null, [0, i ? 16 : 36, d]);
+      if (b.botones) [0.22, 0.44, 0.66].forEach(function (f) { punto(o, -0.55, y + l * f, l / 2 + 0.05, 1.1, "#1b1b22"); });
+      if (i === n - 1) {
+        if (m.cara) cara(o, y, l);
+        if (m.nariz) { var p = proyectar([0, y + l * 0.45, l / 2], o.giro); nariz(o.x + p[0] * E, o.y - p[1] * E, E, o.giro < 0 ? -1 : 1); }
+      }
+      if (b.bufanda != null) bufanda(o, y + l, l, b.bufanda);
+    });
+    if (m.sombrero != null) sombrero(o, abajo(n) + 0.1, LADOS[n - 1], m.sombrero);
+    brazos(-atras);
+  }
+  function objeto(it, x, y, e) {
+    var o = { x: x, y: y, e: e, giro: -0.4 };
+    if (it.t === "palo") palo(x - [4, 5.5, 7][it.v] * e, y, 1, it.v, e, 0);
+    else if (it.t === "zanahoria") g.drawImage(zan, x - 4 * e, y - 4 * e, 8 * e, 8 * e);
+    else if (it.t === "sombrero") sombrero(o, -3, 7, it.v);
+    else if (it.t === "bufanda") bufanda(o, 2, 7, it.v);
+    else if (it.t === "botones") [-3, -0.6, 1.8].forEach(function (k) { g.fillStyle = "#1b1b22"; g.fillRect(x - e, y + k * e, 2 * e, 2 * e); g.fillStyle = "#777"; g.fillRect(x - e, y + k * e, 2 * e, e / 2); });
+    else if (it.t === "cara") tex.ojos.forEach(function (p) { g.fillStyle = "#14141a"; g.fillRect(x + (p[0] - 4) * e, y + (p[1] - 4) * e, e, e); });
+  }
 
   function dibujar() {
     if (!g) return;
     g.clearRect(0, 0, W, H);
-    est.munecos.forEach(function (m) { muneco(m.x * W, suelo(), m.n, GIROS[m.g], m.z); });
+    est.munecos.forEach(muneco);
     g.fillStyle = "#eef4fb";
     for (var x = 0; x < W; x += 6) { var h = Math.round(altura(x) / 3) * 3; g.fillRect(x, H - h, 6, h); }
-    g.fillStyle = "#cfdcec";
-    for (var i = 0; i < W / 9; i++) g.fillRect((i * 67) % W, H - (i * 29) % Math.max(3, est.nieve * 0.7), 3, 3);
-    est.zanahorias.forEach(function (f) { zanahoria(f * W, H - altura(f * W) * 0.8 - E * 2, E * 7); });
-    if (mano) {
-      if (mano.tipo === "zanahoria") zanahoria(mano.x, mano.y, E * 9);
-      else if (mano.tipo === "bola") {
-        var lado = BOLAS[nivel(mano.x)], esc = 0.3 + 0.7 * mano.tam;
-        g.save();
-        g.translate(mano.x, mano.y);
-        var t = lado.l * E * esc;
-        g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(-t / 2 + 6, -t / 2 + 8, t, t);
-        g.rotate(mano.rueda);
-        g.drawImage(tex, lado.uv[0] + lado.d, lado.uv[1] + lado.d, lado.d, lado.d, -t / 2, -t / 2, t, t);
-        g.restore();
-      }
+    est.suelo.forEach(function (it) { objeto(it, it.x * W, ySuelo(it.x * W), E * 0.75); });
+    trozos.forEach(function (p) { g.fillStyle = "#eef4fb"; g.fillRect(p.x, p.y, p.s, p.s); });
+    if (!mano) return;
+    if (mano.tipo === "item") objeto(mano.it, mano.x, mano.y, E);
+    else if (mano.tipo === "bola") {
+      var m = cercano(mano.x), t = LADOS[Math.min(5, m ? m.bolas.length : 0)] * E * (0.3 + 0.7 * mano.tam);
+      g.save(); g.translate(mano.x, mano.y); g.rotate(mano.rueda);
+      g.drawImage(limpio, 10, 26, 10, 10, -t / 2, -t / 2, t, t);
+      g.restore();
     }
   }
+  function ySuelo(x) { return H - Math.max(10, altura(x) * 0.8) - E; }
 
   /* ---------- Jugar ---------- */
-  function cercano(x, menos) {
+  function cercano(x) {
     var mejor = null;
-    est.munecos.forEach(function (m) {
-      var d = Math.abs(m.x * W - x);
-      if (m !== menos && d < 8 * E && (!mejor || d < Math.abs(mejor.x * W - x))) mejor = m;
-    });
+    est.munecos.forEach(function (m) { var d = Math.abs(m.x * W - x); if (d < 9 * E && (!mejor || d < Math.abs(mejor.x * W - x))) mejor = m; });
     return mejor;
   }
-  function nivel(x) { var m = cercano(x); return m && m.n < 3 ? m.n : 0; }
+  function bolaEn(m, y) {
+    var a = (base() - y) / E, i = 0;
+    while (i < m.bolas.length - 1 && a > abajo(i + 1)) i++;
+    return i;
+  }
+  function alSuelo(it, x) {
+    if (it.t !== "palo" && it.t !== "zanahoria") return;
+    est.suelo.push({ t: it.t, v: it.v, x: Math.min(0.97, Math.max(0.03, x / W)) });
+    if (est.suelo.length > 14) est.suelo.shift();
+  }
+  function poner(it, m, x, y) { // devuelve false si no se pudo
+    var i = bolaEn(m, y), n = m.bolas.length, alto = (base() - y) / E;
+    if (alto < -3 || alto > abajo(n) + 10) return false;
+    if (it.t === "cara") m.cara = true;
+    else if (it.t === "zanahoria") { if (m.nariz) return false; m.nariz = true; }
+    else if (it.t === "sombrero") m.sombrero = it.v;
+    else if (it.t === "botones") m.bolas[i].botones = true;
+    else if (it.t === "bufanda") m.bolas[n > 1 ? Math.min(i, n - 2) : 0].bufanda = it.v;
+    else {
+      var k = x < m.x * W ? "izq" : "der";
+      if (m.bolas[i][k] != null) alSuelo({ t: "palo", v: m.bolas[i][k] }, x);
+      m.bolas[i][k] = it.v;
+    }
+    return true;
+  }
+  function romper(m) {
+    var alto = abajo(m.bolas.length) * E;
+    for (var i = 0; i < 90; i++) trozos.push({ x: m.x * W + (Math.random() - 0.5) * 10 * E, y: base() - Math.random() * alto, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6, s: 4 + Math.random() * 9 });
+    m.bolas.forEach(function (b) { if (b.izq != null) alSuelo({ t: "palo", v: b.izq }, m.x * W - 60); if (b.der != null) alSuelo({ t: "palo", v: b.der }, m.x * W + 60); });
+    if (m.nariz) alSuelo({ t: "zanahoria" }, m.x * W + 30);
+    est.munecos.splice(est.munecos.indexOf(m), 1);
+    est.nieve = Math.min(46, est.nieve + 12);
+    decir("¡El muñeco se rompió!", "The snowman broke!");
+    (function caer() {
+      trozos.forEach(function (p) { p.vy += 0.45; p.x += p.vx; p.y += p.vy; });
+      trozos = trozos.filter(function (p) { return p.y < H; });
+      dibujar();
+      if (trozos.length) requestAnimationFrame(caer);
+    })();
+  }
+  function decir(es, en) {
+    aviso.textContent = html.lang === "en" ? en : es; aviso.hidden = false;
+    clearTimeout(aviso.t); aviso.t = setTimeout(function () { aviso.hidden = true; }, 2200);
+  }
 
   function agarrar(x, y) {
-    var s = suelo(), i, m, b;
-    for (i = 0; i < est.zanahorias.length; i++) {
-      var zx = est.zanahorias[i] * W, zy = H - altura(zx) * 0.8 - E * 2;
-      if (Math.abs(x - zx) < E * 4.5 && Math.abs(y - zy) < E * 4.5) { est.zanahorias.splice(i, 1); return { tipo: "zanahoria" }; }
+    var i, m;
+    for (i = est.suelo.length - 1; i >= 0; i--) {
+      var it = est.suelo[i];
+      if (Math.abs(x - it.x * W) < E * 5 && Math.abs(y - ySuelo(it.x * W)) < E * 3) { est.suelo.splice(i, 1); return { tipo: "item", it: it }; }
     }
     for (i = est.munecos.length - 1; i >= 0; i--) {
       m = est.munecos[i];
-      var dx = Math.abs(x - m.x * W), alto = (s - y) / E;
-      if (m.z && dx < 8 * E && alto > 20 && alto < 28 && dx > 1.5 * E) { m.z = false; return { tipo: "zanahoria" }; }
-      b = BOLAS[m.n - 1];
-      if (dx < b.l * E * 0.65 && alto > b.y && alto < b.y + b.l + 1) return { tipo: "tocar", m: m };
-      if (dx < 6 * E && alto > 0 && alto < b.y) return { tipo: "tocar", m: m, soloGirar: true };
+      var dx = x - m.x * W, alto = (base() - y) / E, n = m.bolas.length, cima = abajo(n);
+      if (Math.abs(dx) > 18 * E || alto < 0 || alto > cima + 7) continue;
+      var k = bolaEn(m, y), b = m.bolas[k], l = LADOS[k], lado = dx < 0 ? "izq" : "der", h = alto - abajo(k), ax = Math.abs(dx) / E, pieza = null;
+      if (alto > cima && m.sombrero != null) pieza = { t: "sombrero", v: m.sombrero, q: function () { m.sombrero = null; } };
+      else if (ax > l * 0.6) { if (b[lado] == null) continue; pieza = { t: "palo", v: b[lado], q: function () { b[lado] = null; } }; }
+      else if (alto > cima) continue;
+      else if (m.nariz && k === n - 1 && ax < 3 && Math.abs(h - l * 0.45) < 1.6) pieza = { t: "zanahoria", q: function () { m.nariz = false; } };
+      else if (b.bufanda != null && h > l - 2) pieza = { t: "bufanda", v: b.bufanda, q: function () { b.bufanda = null; } };
+      else if (b.botones && ax < 1.2) pieza = { t: "botones", q: function () { b.botones = false; } };
+      return { tipo: "tocar", m: m, pieza: pieza, arriba: k === n - 1 };
     }
-    if (y > H - altura(x) - 8) return { tipo: "bola", tam: 0, rueda: 0 };
+    if (y > H - altura(x) - 8) {
+      if (est.nieve < 8) { decir("Espera a que caiga más nieve", "Wait for more snow"); return null; }
+      return { tipo: "bola", tam: 0, rueda: 0, bola: {}, nueva: true };
+    }
     return null;
   }
   function empezar(x, y) {
@@ -141,11 +227,13 @@
     if (!mano) return;
     var d = Math.hypot(x - mano.x, y - mano.y);
     if (mano.tipo === "tocar") {
-      if (mano.soloGirar || Math.hypot(x - mano.x0, y - mano.y0) < 8) return;
-      var m = mano.m;                     // se levanta la bola de arriba
-      m.n--; if (m.n < 3 && m.z) { m.z = false; est.zanahorias.push(Math.min(0.95, m.x + 0.05)); }
-      if (!m.n) est.munecos.splice(est.munecos.indexOf(m), 1);
-      mano.tipo = "bola"; mano.tam = 1; mano.rueda = 0;
+      if (Math.hypot(x - mano.x0, y - mano.y0) < 8) return;
+      var m = mano.m;
+      if (mano.pieza) { mano.pieza.q(); mano.tipo = "item"; mano.it = mano.pieza; }
+      else if (mano.arriba) {   // se levanta la bola de arriba con sus adornos
+        mano.bola = m.bolas.pop(); mano.tipo = "bola"; mano.tam = 1; mano.rueda = 0;
+        if (!m.bolas.length) { if (m.nariz) alSuelo({ t: "zanahoria" }, m.x * W); est.munecos.splice(est.munecos.indexOf(m), 1); }
+      } else return;
     }
     if (mano.tipo === "bola") { mano.tam = Math.min(1, mano.tam + d / 160); mano.rueda += (x - mano.x) / 40; }
     mano.x = x; mano.y = y;
@@ -154,44 +242,106 @@
   function soltar() {
     if (!mano) return;
     var a = mano, m = cercano(a.x); mano = null;
+    if (panel) panel.classList.remove("arrastrando");
     if (a.tipo === "tocar") a.m.g = (a.m.g + 1) % GIROS.length;
-    else if (a.tipo === "zanahoria") {
-      var alto = (suelo() - a.y) / E;
-      if (m && m.n === 3 && !m.z && alto > 17 && alto < 31) m.z = true;
-      else est.zanahorias.push(Math.min(0.98, Math.max(0.02, a.x / W)));
-    } else if (a.tam >= 0.5) {            // una bola muy chica se deshace
-      if (m && m.n < 3) m.n++;
-      else if (est.munecos.length < MAX) est.munecos.push({ x: Math.min(0.95, Math.max(0.05, a.x / W)), n: 1, g: 0, z: false });
+    else if (a.tipo === "item") {
+      // un toque en el panel lo pone en el último muñeco
+      if (a.delPanel && Math.hypot(a.x - a.x0, a.y - a.y0) < 8) {
+        m = est.munecos[est.munecos.length - 1];
+        if (m) poner(a.it, m, m.x * W + (m.bolas[0].der == null ? 1 : -1), base() - (abajo(Math.max(0, m.bolas.length - 2)) + 3) * E);
+        else decir("Primero haz un muñeco", "Build a snowman first");
+      } else if (!m || !poner(a.it, m, a.x, a.y)) alSuelo(a.it, a.x);
+    } else if (a.tam >= 0.5) {
+      var usada = true;
+      if (m && m.bolas.length >= MAX_BOLAS) { if (a.nueva) est.nieve -= COSTO; dibujar(); romper(m); guardar(); return; }
+      if (m) m.bolas.push(a.bola);
+      else if (est.munecos.length < MAX) est.munecos.push({ x: Math.min(0.94, Math.max(0.06, a.x / W)), g: 0, bolas: [a.bola] });
+      else { usada = false; decir("Máximo 4 muñecos", "4 snowmen max"); }
+      if (usada && a.nueva) { est.nieve = Math.max(4, est.nieve - COSTO); hoyos.push({ x: a.x0, p: est.nieve * 0.7 }); }
     }
     guardar(); dibujar();
   }
 
   function apagado() { return html.classList.contains("sin-efectos") || html.classList.contains("auth-open") || html.classList.contains("lb-open"); }
-  // la nieve está por encima de la página; solo se respetan los controles flotantes y las ventanas
-  var LIBRE = ".site-header,.fx-toggle,input,select,textarea,iframe,[role=dialog]";
-  function puede(t) { return !apagado() && tex.complete && zan.complete && !(t.closest && t.closest(LIBRE)); }
+  var LIBRE = ".site-header,.fx-toggle,.xmas-panel,input,select,textarea,iframe,[role=dialog]";
+  function puede(t) { return !apagado() && limpio && zan.complete && !(t.closest && t.closest(LIBRE)); }
+
+  /* ---------- Panel de cosméticos ---------- */
+  function crearPanel() {
+    var abrir = document.createElement("button");
+    abrir.type = "button"; abrir.className = "fx-toggle xmas-abrir mono";
+    panel = document.createElement("div"); panel.className = "xmas-panel"; panel.hidden = true;
+    var grupos = [["Cara", "Face", [{ t: "cara" }, { t: "zanahoria" }, { t: "botones" }]],
+      ["Sombrero", "Hat", [0, 1, 2, 3].map(function (v) { return { t: "sombrero", v: v }; })],
+      ["Bufanda", "Scarf", [0, 1, 2, 3].map(function (v) { return { t: "bufanda", v: v }; })],
+      ["Palitos", "Sticks", [0, 1, 2].map(function (v) { return { t: "palo", v: v }; })]];
+    grupos.forEach(function (gr) {
+      var t = document.createElement("p"); t.dataset.es = gr[0]; t.dataset.en = gr[1]; panel.appendChild(t);
+      var fila = document.createElement("div"); panel.appendChild(fila);
+      gr[2].forEach(function (it) {
+        var b = document.createElement("button"), c = document.createElement("canvas"), antes = g;
+        b.type = "button"; b.setAttribute("aria-label", gr[0] + (it.v != null ? " " + (it.v + 1) : ""));
+        b.dataset.item = it.t + (it.v != null ? it.v : "");
+        c.width = c.height = 48; g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+        objeto(it, 24, 24, it.t === "palo" ? 2.6 : it.t === "sombrero" ? 3.6 : it.t === "bufanda" ? 4 : 5);
+        g = antes; b.appendChild(c); fila.appendChild(b);
+        b.addEventListener("pointerdown", function (e) {
+          if (e.button || mano) return;
+          e.preventDefault();
+          mano = { tipo: "item", it: { t: it.t, v: it.v }, delPanel: true, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+          panel.classList.add("arrastrando");
+        });
+        b.addEventListener("click", function (e) { // teclado
+          if (e.detail) return;
+          mano = { tipo: "item", it: { t: it.t, v: it.v }, delPanel: true, x: 0, y: 0, x0: 0, y0: 0 }; soltar();
+        });
+      });
+    });
+    var reset = document.createElement("button"); reset.type = "button"; reset.className = "xmas-reinicio";
+    reset.addEventListener("click", function () { est = inicial(); hoyos = []; guardar(); dibujar(); });
+    panel.appendChild(reset);
+    aviso = document.createElement("p"); aviso.className = "xmas-aviso mono"; aviso.hidden = true; aviso.setAttribute("role", "status");
+    function textos() {
+      var en = html.lang === "en";
+      abrir.textContent = en ? "☃ Cosmetics" : "☃ Cosméticos";
+      reset.textContent = en ? "Reset" : "Reiniciar";
+      panel.querySelectorAll("p").forEach(function (p) { p.textContent = p.dataset[en ? "en" : "es"]; });
+    }
+    textos(); new MutationObserver(textos).observe(html, { attributes: true, attributeFilter: ["lang"] });
+    abrir.addEventListener("click", function () { panel.hidden = !panel.hidden; });
+    document.body.append(abrir, panel, aviso);
+  }
+
+  function preparar() { // copia de la textura sin botones, y los píxeles de ojos y boca
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var x = c.getContext("2d"); x.drawImage(tex, 0, 0);
+    var img = x.getImageData(0, 0, 64, 64), d = img.data;
+    function oscuro(i) { return d[i + 3] && d[i] + d[i + 1] + d[i + 2] < 450; }
+    tex.ojos = [];
+    for (var j = 0; j < 64; j++) for (var k = 0; k < 64; k++) {
+      var i = (j * 64 + k) * 4;
+      if (!oscuro(i)) continue;
+      if (k >= 8 && k < 16 && j >= 8 && j < 16) tex.ojos.push([k - 8, j - 8]);
+      if (j >= 16) { d[i] = 238; d[i + 1] = 248; d[i + 2] = 250; }
+    }
+    x.putImageData(img, 0, 0); limpio = c;
+  }
 
   function iniciar() {
+    preparar(); crearPanel();
     cv = document.createElement("canvas");
     cv.className = "xmas-suelo"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
     g = cv.getContext("2d");
-    var reset = document.createElement("button");
-    reset.type = "button"; reset.className = "fx-toggle xmas-reset mono";
-    function texto() { reset.textContent = html.lang === "en" ? "Drag the snow ☃ · Reset" : "Arrastra la nieve ☃ · Reiniciar"; }
-    texto(); new MutationObserver(texto).observe(html, { attributes: true, attributeFilter: ["lang"] });
-    reset.addEventListener("click", function () { est.munecos = []; est.zanahorias = [0.14, 0.33, 0.66, 0.86]; guardar(); dibujar(); });
-    document.body.appendChild(reset);
-
-    function medir() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; E = W < 700 ? 4 : 6; g.imageSmoothingEnabled = false; dibujar(); }
+    function medir() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; E = W < 700 ? 3.6 : 5.5; g.imageSmoothingEnabled = false; dibujar(); }
     addEventListener("resize", medir); medir();
 
-    // la nieve sube poco a poco
-    setInterval(function () {
-      if (document.hidden || apagado() || est.nieve >= 46) return;
-      est.nieve += 1; guardar(); dibujar();
-    }, 1200);
-
+    setInterval(function () { // vuelve a nevar: sube el nivel y se rellenan los hoyos
+      if (document.hidden || apagado() || (est.nieve >= 46 && !hoyos.length)) return;
+      est.nieve = Math.min(46, est.nieve + 1);
+      hoyos.forEach(function (o) { o.p -= 2; }); hoyos = hoyos.filter(function (o) { return o.p > 0; });
+      guardar(); dibujar();
+    }, 1500);
     addEventListener("pointerdown", function (e) {
       comerClick = false;
       if (e.button || !puede(e.target) || !empezar(e.clientX, e.clientY)) return;
@@ -216,9 +366,8 @@
   }
 
   var faltan = 2;
-  function listo() { if (!--faltan) dibujar(); }
+  function listo() { if (!--faltan) iniciar(); }
   tex.onload = zan.onload = listo;
   tex.src = assets + "img/mob/snow_golem.png";
   zan.src = assets + "img/mob/carrot.png";
-  iniciar();
 })();

@@ -11,8 +11,17 @@ html.xmas .site-header { border-bottom-color: var(--xmas-green); }
 
 /* Nieve acumulada y muñeco (navidad/nieve.js) */
 .xmas-suelo { position: fixed; left: 0; top: 0; z-index: 140; pointer-events: none; image-rendering: pixelated; }
-.fx-toggle.xmas-reset { left: auto; right: 12px; }
-html.sin-efectos .xmas-suelo, html.sin-efectos .xmas-reset, html.auth-open .xmas-reset { display: none; }
+.fx-toggle.xmas-abrir { left: auto; right: 12px; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+.xmas-panel { position: fixed; right: 12px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); z-index: 170; width: 236px; max-height: calc(100vh - 190px); overflow-y: auto; padding: .7rem; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: #16171c; color: #fff; }
+.xmas-panel[hidden] { display: none; }
+.xmas-panel.arrastrando { opacity: .25; }
+.xmas-panel p { margin: .2rem 0 .3rem; font-size: .8rem; font-weight: 700; }
+.xmas-panel div { display: flex; gap: 6px; margin-bottom: .5rem; }
+.xmas-panel div button { width: 50px; height: 50px; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; background: #8fa6c4; cursor: grab; touch-action: none; }
+.xmas-panel canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+.xmas-reinicio { width: 100%; padding: .4rem; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+.xmas-aviso { position: fixed; left: 50%; top: 96px; translate: -50% 0; z-index: 170; margin: 0; padding: .5rem .9rem; border-radius: 8px; background: #16171c; color: #fff; }
+html.sin-efectos .xmas-suelo, html.sin-efectos .xmas-abrir, html.sin-efectos .xmas-panel, html.auth-open .xmas-abrir, html.auth-open .xmas-panel { display: none; }
 
 /* Luces colgando bajo la barra */
 .xmas-lights { position: absolute; left: 0; right: 0; top: 100%; display: flex; justify-content: space-between; height: 18px; overflow: hidden; pointer-events: none; }
