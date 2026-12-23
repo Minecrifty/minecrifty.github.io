@@ -206,3 +206,10 @@ html.hw-llega::after { content: ""; position: fixed; inset: 0; z-index: 899; bac
   .xmas-panel div button { width: 44px; height: 44px; }
   .xmas-panel canvas { width: 40px; height: 40px; margin: auto; }
 }
+
+/* Botón "Crear muñeco" llamativo en celular */
+@media (max-width: 700px) {
+  .fx-toggle.xmas-abrir { padding: .8rem 1.1rem; font-size: 1rem; font-weight: 700; color: #fff; background: #c42b3a; border: 2px solid #fff; border-radius: 999px; opacity: 1; box-shadow: 0 0 0 0 rgba(255,209,102,.8); animation: xmas-llama 1.8s ease-out infinite; }
+}
+@keyframes xmas-llama { 70%, 100% { box-shadow: 0 0 0 12px rgba(255,209,102,0); } }
+@media (prefers-reduced-motion: reduce) { .fx-toggle.xmas-abrir { animation: none; } }

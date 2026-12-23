@@ -478,13 +478,13 @@
     aviso = document.createElement("p"); aviso.className = "xmas-aviso mono"; aviso.hidden = true; aviso.setAttribute("role", "status");
     function textos() {
       var en = html.lang === "en";
-      abrir.textContent = en ? "☃ Cosmetics" : "☃ Cosméticos";
+      abrir.textContent = matchMedia("(max-width: 700px)").matches ? (en ? "☃ Build a snowman" : "☃ Crear muñeco") : (en ? "☃ Cosmetics" : "☃ Cosméticos");
       reset.textContent = en ? "Reset" : "Reiniciar";
       nombrar.textContent = en ? "Name snowman" : "Poner nombre";
       dibujar();
       panel.querySelectorAll("p, .xmas-acciones button").forEach(function (p) { p.textContent = p.dataset[en ? "en" : "es"]; });
     }
-    textos(); new MutationObserver(textos).observe(html, { attributes: true, attributeFilter: ["lang"] });
+    textos(); addEventListener("resize", textos); new MutationObserver(textos).observe(html, { attributes: true, attributeFilter: ["lang"] });
     abrir.addEventListener("click", function () { panel.hidden = !panel.hidden; });
     document.body.append(abrir, panel, aviso);
   }
