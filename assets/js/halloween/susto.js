@@ -8,7 +8,7 @@
   if (!html.classList.contains("halloween")) return;
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var assets = document.currentScript.src.replace(/js\/halloween\/susto\.js.*$/, "");
-  var skin = new Image(), audio = null, grabado = null, reloj = 0;
+  var skin = new Image(), audio = null, gritos = {}, reloj = 0;
   skin.src = assets + "img/skin/halloween/normal.png";
 
   function leer(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
@@ -21,35 +21,34 @@
       if (!AC) return;
       if (!audio) audio = new AC();
       if (audio.state !== "running") audio.resume();
-      if (!grabado) grabado = crearGrito(audio);
     } catch (e) {}
   }
-  function crearGrito(ac) {
-    var sr = ac.sampleRate, dur = 1.5, n = Math.floor(sr * dur), buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
-    var voces = [1, 1.06, 1.49, 0.5], fase = [0, 0, 0, 0], temblor = 0;
-    for (var i = 0; i < n; i++) {
-      var t = i / sr;
-      if (i % 200 === 0) temblor = (Math.random() - 0.5) * 0.09; // voz quebrada
-      var tono = (t < 0.12 ? 500 + t / 0.12 * 800 : 1300 - (t - 0.12) * 420) * (1 + temblor + 0.05 * Math.sin(t * 190));
-      var v = 0;
-      for (var j = 0; j < 4; j++) { fase[j] = (fase[j] + tono * voces[j] / sr) % 1; v += fase[j] * 2 - 1; }
-      v = v * 0.35 + (Math.random() * 2 - 1) * (t < 0.08 ? 1.4 : 0.55); // golpe inicial + aire
-      v *= 0.7 + 0.3 * Math.sin(t * 2 * Math.PI * 75);                  // aspereza
-      var env = Math.min(1, t / 0.012) * Math.min(1, (dur - t) / 0.35);
-      d[i] = Math.tanh(v * 3.5) * env;
-    }
-    return buf;
+  var azar = function () { return Math.random() * 2 - 1; };
+  var sierra = function (f, t) { return ((f * t) % 1) * 2 - 1; };
+  // cada sonido: [duración, función(segundo) → muestra]
+  var SONIDOS = {
+    cara: [1.5, function (t) { var f = t < 0.12 ? 500 + t * 6600 : 1300 - (t - 0.12) * 420; f += 40 * Math.sin(t * 190);
+      return (sierra(f, t) + sierra(f * 1.06, t) + sierra(f * 1.49, t)) * 0.4 + azar() * 0.6; }],
+    creeper: [1.6, function (t) { return t < 0.65 ? azar() * (0.15 + t) * (Math.sin(t * 40) > -0.6 ? 1 : 0.3)   // siseo
+      : (azar() * 1.5 + Math.sin(2 * Math.PI * (90 - t * 40) * t) * 2) * Math.exp(-(t - 0.65) * 3); }],       // explosión
+    enderman: [1.5, function (t) { var f = 210 + 160 * Math.sin(t * 23); return (sierra(f, t) + sierra(f * 1.03, t) * 0.8 + azar() * 0.5) * (Math.sin(t * 95) > -0.3 ? 1 : 0.2); }],
+    ghast: [1.6, function (t) { var f = 900 + 500 * Math.sin(t * 4.5) + 60 * Math.sin(t * 55); return Math.sin(2 * Math.PI * f * t) * 0.8 + sierra(f * 0.5, t) * 0.4 + azar() * 0.15; }],
+    arana: [1.3, function (t) { return (azar() * 1.2 + sierra(130, t)) * (Math.sin(t * 2 * Math.PI * 28) > 0 ? 1 : 0.15); }],
+    murcielagos: [1.5, function (t) { var f = 2600 + 900 * Math.sin(t * 61) + 500 * Math.sin(t * 17); return Math.sin(2 * Math.PI * f * t) * (Math.sin(t * 75) > 0 ? 0.7 : 0.1) + azar() * 0.25; }]
+  };
+  function sintetizar(nombre) {
+    if (gritos[nombre]) return gritos[nombre];
+    var dur = SONIDOS[nombre][0], fn = SONIDOS[nombre][1], sr = audio.sampleRate, n = Math.floor(sr * dur), buf = audio.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) { var t = i / sr; d[i] = Math.tanh(fn(t) * 2.8) * Math.min(1, t / 0.012) * Math.min(1, (dur - t) / 0.3); }
+    return (gritos[nombre] = buf);
   }
-  function grito() {
-    if (!audio || !grabado || audio.state !== "running") return;
-    var s = audio.createBufferSource(), medios = audio.createBiquadFilter(), vol = audio.createGain();
-    s.buffer = grabado;
-    medios.type = "peaking"; medios.frequency.value = 2800; medios.Q.value = 0.9; medios.gain.value = 9; // la zona que más sobresalta
-    vol.gain.value = 0.6;
-    var lim = audio.createDynamicsCompressor();
-    lim.threshold.value = -8; lim.ratio.value = 12;
-    s.connect(medios); medios.connect(vol); vol.connect(lim); lim.connect(audio.destination);
-    s.start();
+  function grito(nombre) {
+    if (!audio || audio.state !== "running") return;
+    var src = audio.createBufferSource(), vol = audio.createGain(), lim = audio.createDynamicsCompressor();
+    src.buffer = sintetizar(nombre);
+    vol.gain.value = 0.6; lim.threshold.value = -8; lim.ratio.value = 12;
+    src.connect(vol); vol.connect(lim); lim.connect(audio.destination);
+    src.start();
   }
   addEventListener("pointerdown", desbloquear);
   addEventListener("keydown", desbloquear);
@@ -86,24 +85,63 @@
     }
   }
 
+  var mobs = {};
+  ["creeper", "enderman", "ghast_shooting"].forEach(function (n) { mobs[n] = new Image(); mobs[n].src = assets + "img/mob/" + n + ".png"; });
+  var arana = new Image();
+
+  function cabeza(g, img, u, v, n, t) { // cara frontal de la textura oficial
+    var k = img.width / (n === 16 ? 64 : 64), temblor = Math.sin(t / 18) * 4;
+    g.drawImage(img, u * k, v * k, n * k, n * k, temblor, 0, 256, 256);
+  }
+  var PINTAR = {
+    cara: pintar,
+    creeper: function (g, t) {
+      g.clearRect(0, 0, 256, 256); cabeza(g, mobs.creeper, 8, 8, 8, t);
+      if (t < 650 && Math.floor(t / 130) % 2) { g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(0, 0, 256, 256); } // parpadeo antes de explotar
+      if (t > 650) for (var i = 0; i < 40; i++) { var c = 20 + Math.random() * 70; g.fillStyle = ["#fff", "#ddd", "#ffb02e", "#777"][i % 4]; g.fillRect(Math.random() * 256 - c / 2, Math.random() * 256 - c / 2, c, c); }
+    },
+    enderman: function (g, t) {
+      g.clearRect(0, 0, 256, 256); cabeza(g, mobs.enderman, 8, 8, 8, t * 3);
+      for (var i = 0; i < 24; i++) { g.fillStyle = i % 2 ? "#e879ff" : "#9b30d9"; g.fillRect(Math.random() * 256, Math.random() * 256, 7, 7); }
+    },
+    ghast: function (g, t) { g.clearRect(0, 0, 256, 256); cabeza(g, mobs.ghast_shooting, 16, 16, 16, t / 2); },
+    arana: function (g) { g.clearRect(0, 0, 256, 256); if (arana.complete && arana.naturalWidth) g.drawImage(arana, -22, 8, 300, 240); },
+    murcielagos: function (g, t) {
+      g.clearRect(0, 0, 256, 256);
+      if (window.MCBat) for (var i = 0; i < 9; i++) window.MCBat.dibujar(g, 128 + Math.sin(i * 2.4) * (50 + t / 20), 128 + Math.cos(i * 2.4) * (50 + t / 25), 55 + t / 30 + i * 4, t / 250 + i / 9);
+    }
+  };
+  function siguiente() { // en orden al azar y sin repetir hasta que salgan todos
+    var q = /[?&]tipo=(\w+)/.exec(location.search);
+    if (q && PINTAR[q[1]]) return q[1];
+    var bolsa = (leer("susto-bolsa") || "").split(",").filter(function (n) { return PINTAR[n]; });
+    if (!bolsa.length) bolsa = Object.keys(PINTAR).sort(function () { return Math.random() - 0.5; });
+    var n = bolsa.pop();
+    guardar("susto-bolsa", bolsa.join(","));
+    return n;
+  }
+
   var activo = false;
   function susto() {
     activo = true;
     var d = document.createElement("div"), cv = document.createElement("canvas"), t0 = performance.now(), raf = 0, antes = 0;
-    d.className = "hw-susto"; d.setAttribute("aria-hidden", "true");
+    var tipo = siguiente(), dibuja = PINTAR[tipo];
+    var v = getComputedStyle(html).getPropertyValue("--arana");
+    if (v) arana.src = v.trim().replace(/^url\(["']?|["']?\)$/g, "");
+    d.className = "hw-susto hw-s-" + tipo; d.setAttribute("aria-hidden", "true");
     cv.width = cv.height = 256;
     var g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
     d.appendChild(cv); document.body.appendChild(d);
     function paso(now) {
-      if (now - antes > 50) { pintar(g, now - t0); antes = now; }
+      if (now - antes > 50) { dibuja(g, now - t0); antes = now; }
       raf = requestAnimationFrame(paso);
     }
     paso(t0 + 1);
-    grito();
+    grito(tipo);
     if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate([200, 50, 300]);
     function quitar() { cancelAnimationFrame(raf); d.remove(); activo = false; }
     d.addEventListener("click", quitar);
-    setTimeout(quitar, 1500);
+    setTimeout(quitar, 1600);
   }
 
   /* ---------- Cuándo sale ---------- */
