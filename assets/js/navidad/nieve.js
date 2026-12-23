@@ -11,11 +11,12 @@
   var LADOS = [11, 9.5, 8.2, 7.2, 6.4, 5.8], MAX_BOLAS = 6, MAX = 4, COSTO = 4, GIROS = [-0.55, 0, 0.55];
   var COLORES = ["#d62430", "#2f9e5b", "#2f6fe0", "#f0c020"];
   function inicial() {
-    return { nieve: 24, munecos: [], suelo: [["zanahoria", 0, 0.12], ["palo", 0, 0.24], ["palo", 1, 0.36], ["zanahoria", 0, 0.64], ["palo", 2, 0.76], ["palo", 1, 0.88]]
-      .map(function (a) { return { t: a[0], v: a[1], x: a[2] }; }) };
+    return { nieve: 24, munecos: [], suelo: [] };
   }
   var est = inicial(), hoyos = [];
   try { est = JSON.parse(sessionStorage.getItem("nieve2")) || est; } catch (e) {}
+  // en el suelo solo queda lo que alguien tiró desde Cosméticos (cos)
+  est.suelo = (est.suelo || []).filter(function (it) { return it.cos; });
   function guardar() {
     try { sessionStorage.setItem("nieve2", JSON.stringify(est)); } catch (e) {}
     if (cargado && est.sync !== JSON.stringify(mios())) { clearTimeout(espera); espera = setTimeout(subir, 600); }
@@ -295,8 +296,8 @@
     return i;
   }
   function alSuelo(it, x) {
-    if (it.t !== "palo" && it.t !== "zanahoria") return;
-    est.suelo.push({ t: it.t, v: it.v, x: Math.min(0.97, Math.max(0.03, x / W)) });
+    if (!it.cos || (it.t !== "palo" && it.t !== "zanahoria")) return;
+    est.suelo.push({ cos: true, t: it.t, v: it.v, x: Math.min(0.97, Math.max(0.03, x / W)) });
     if (est.suelo.length > 14) est.suelo.shift();
   }
   function poner(it, m, x, y) { // devuelve false si no se pudo
@@ -433,12 +434,12 @@
         b.addEventListener("pointerdown", function (e) {
           if (e.button || mano) return;
           e.preventDefault();
-          mano = { tipo: "item", it: { t: it.t, v: it.v }, delPanel: true, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+          mano = { tipo: "item", it: { t: it.t, v: it.v, cos: true }, delPanel: true, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
           panel.classList.add("arrastrando");
         });
         b.addEventListener("click", function (e) { // teclado
           if (e.detail) return;
-          mano = { tipo: "item", it: { t: it.t, v: it.v }, delPanel: true, x: 0, y: 0, x0: 0, y0: 0 }; soltar();
+          mano = { tipo: "item", it: { t: it.t, v: it.v, cos: true }, delPanel: true, x: 0, y: 0, x0: 0, y0: 0 }; soltar();
         });
       });
     });
