@@ -184,3 +184,13 @@ html.hw-llega::after { content: ""; position: fixed; inset: 0; z-index: 899; bac
 
 /* Lo que no se ve en pantalla no se anima (main.js) */
 .quieto, .quieto *, .quieto::before, .quieto::after { animation-play-state: paused !important; }
+
+/* Ventana para nombrar al muñeco (navidad/nieve.js) */
+.xmas-nombre { width: min(320px, calc(100vw - 32px)); padding: 1rem; border: 2px solid #fff; border-radius: 4px; background: #16171c; color: #fff; }
+.xmas-nombre::backdrop { background: rgba(0,0,0,.6); }
+.xmas-nombre input { display: block; width: 100%; box-sizing: border-box; margin-top: .4rem; padding: .5rem; font: inherit; font-size: 1rem; background: #000; color: #fff; border: 1px solid #888; }
+.xmas-nombre p { font-size: .8rem; color: #c9ccd4; }
+.xmas-nombre button { display: block; width: 100%; margin-top: 6px; padding: .5rem; font: inherit; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; background: none; color: #fff; cursor: pointer; }
+.xmas-nombre button[hidden] { display: none; }
+.xmas-nombre button[data-a="guardar"], .xmas-nombre button[data-a="signup"] { background: #2f9e5b; }
+.xmas-panel .xmas-reinicio { margin-bottom: 6px; }

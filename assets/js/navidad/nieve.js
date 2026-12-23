@@ -16,7 +16,150 @@
   }
   var est = inicial(), hoyos = [];
   try { est = JSON.parse(sessionStorage.getItem("nieve2")) || est; } catch (e) {}
-  function guardar() { try { sessionStorage.setItem("nieve2", JSON.stringify(est)); } catch (e) {} }
+  function guardar() {
+    try { sessionStorage.setItem("nieve2", JSON.stringify(est)); } catch (e) {}
+    if (cargado && est.sync !== JSON.stringify(mios())) { clearTimeout(espera); espera = setTimeout(subir, 600); }
+  }
+
+  /* ---------- Nombre y guardado en la cuenta (Supabase, tabla "munecos") ----------
+     m.guardado = pertenece a la cuenta. El resto solo dura mientras no se salga de la página. */
+  var cargado = null, carga = null, espera = 0, etiquetas = [], tocada = null, dlg = null, actual = null;
+  var PENDIENTE = "nieve.pendiente";
+  function A() { return window.MCAuth && window.MCAuth.configured ? window.MCAuth : null; }
+  function tr(es, en) { return html.lang === "en" ? en : es; }
+  function mios() { return est.munecos.filter(function (m) { return m.guardado; }); }
+  function limpiar(d) {
+    return (Array.isArray(d) ? d : []).filter(function (m) { return m && Array.isArray(m.bolas) && m.bolas.length && m.bolas.length <= MAX_BOLAS && isFinite(m.x); })
+      .slice(0, MAX).map(function (m) { m.g = GIROS[m.g] != null ? m.g : 0; m.nombre = String(m.nombre || "").slice(0, 16); m.guardado = true; return m; });
+  }
+  function salir() { // se cerró sesión: sus muñecos ya no se muestran
+    cargado = carga = null; clearTimeout(espera);
+    if (!est.dueno) return;
+    est.munecos = est.munecos.filter(function (m) { return !m.guardado; });
+    delete est.dueno; delete est.sync; guardar(); dibujar();
+  }
+  function entrar() {
+    var u = A() && A().user();
+    if (!u) return Promise.reject(new Error("sin sesión"));
+    if (carga && carga.uid === u.id) return carga;
+    if (est.dueno && est.dueno !== u.id) salir();
+    var p = A().client().from("munecos").select("datos").eq("user_id", u.id).maybeSingle().then(function (res) {
+      if (res.error) throw res.error;
+      if (carga !== p) throw new Error("sesión cambiada");
+      // si quedaron cambios sin subir en esta pestaña, mandan esos
+      var sinSubir = est.dueno === u.id && est.sync !== JSON.stringify(mios());
+      if (!sinSubir) {
+        var nube = limpiar(res.data && res.data.datos);
+        est.sync = JSON.stringify(nube);
+        est.munecos = nube.concat(est.munecos.filter(function (m) { return !m.guardado; })).slice(0, MAX);
+      }
+      est.dueno = u.id; cargado = u.id;
+      recuperar(); guardar(); dibujar();
+    });
+    p.uid = u.id; carga = p;
+    p.catch(function (e) { if (carga === p) carga = null; console.error("[muñeco]", e); });
+    return p;
+  }
+  function subir() {
+    var u = A() && A().user();
+    if (!u || cargado !== u.id) return Promise.reject(new Error("sin sesión"));
+    clearTimeout(espera);
+    var texto = JSON.stringify(mios());
+    return A().client().from("munecos").upsert({ user_id: u.id, datos: JSON.parse(texto) }).then(function (res) {
+      if (res.error) { console.error("[muñeco]", res.error); decir("No se pudo guardar en tu cuenta", "Couldn't save to your account"); throw res.error; }
+      if (cargado === u.id) { est.sync = texto; try { sessionStorage.setItem("nieve2", JSON.stringify(est)); } catch (e) {} }
+    });
+  }
+  // muñeco que esperaba a que la persona se registrara o iniciara sesión (máximo 24 h)
+  function recuperar() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PENDIENTE)); } catch (e) {}
+    if (!p) return;
+    var m = Date.now() - p.t < 864e5 && limpiar([p.m])[0];
+    if (m) {
+      est.munecos = est.munecos.filter(function (o) { return o.id !== m.id; });
+      if (mios().length >= MAX) return decir("Ya tienes 4 muñecos guardados", "You already have 4 saved");
+      est.munecos = mios().concat(m, est.munecos.filter(function (o) { return !o.guardado; })).slice(0, MAX);
+      decir("¡Muñeco guardado en tu cuenta!", "Snowman saved to your account!");
+    }
+    quitarPendiente();
+  }
+  function quitarPendiente() { try { localStorage.removeItem(PENDIENTE); } catch (e) {} }
+
+  function crearDialogo() {
+    dlg = document.createElement("dialog"); dlg.className = "xmas-nombre mono";
+    dlg.innerHTML = '<form method="dialog"><label><span></span><input maxlength="16" autocomplete="off" spellcheck="false"></label><p></p>' +
+      '<button type="button" data-a="guardar"></button><button type="button" data-a="signup"></button><button type="button" data-a="login"></button>' +
+      '<button type="button" data-a="perder"></button><button type="button" data-a="borrar"></button><button type="button" data-a="cerrar"></button></form>';
+    document.body.appendChild(dlg);
+    dlg.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); dlg.querySelector("button:not([hidden])").click(); });
+    dlg.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) accion(b.dataset.a);
+    });
+  }
+  function abrirNombre(m) {
+    if (!dlg) crearDialogo();
+    actual = m;
+    var dentro = document.documentElement.classList.contains("has-user"), cuenta = !!A();
+    var textos = { guardar: tr("Guardar en mi cuenta", "Save to my account"), signup: tr("Registrarme y guardarlo", "Sign up and save it"),
+      login: tr("Ya tengo cuenta", "I have an account"), perder: tr("Perderlo al salir", "Lose it when I leave"),
+      borrar: tr("Borrar muñeco guardado", "Delete saved snowman"), cerrar: tr("Cancelar", "Cancel") };
+    var ver = { guardar: cuenta && dentro, signup: cuenta && !dentro, login: cuenta && !dentro, perder: !dentro, borrar: dentro && m.guardado, cerrar: true };
+    dlg.querySelectorAll("button").forEach(function (b) { b.textContent = textos[b.dataset.a]; b.hidden = !ver[b.dataset.a]; });
+    dlg.querySelector("span").textContent = tr("Nombre del muñeco", "Snowman's name");
+    dlg.querySelector("p").textContent = dentro ? "" : tr("Sin cuenta, el muñeco solo dura hasta que salgas de la página y no se puede recuperar.", "Without an account, the snowman lasts only until you leave and can't be recovered.");
+    dlg.querySelector("input").value = m.nombre || "";
+    dlg.showModal(); dlg.querySelector("input").focus();
+  }
+  function accion(a) {
+    var m = actual, nombre = dlg.querySelector("input").value.trim().slice(0, 16), aviso2 = dlg.querySelector("p");
+    if (a === "cerrar") return dlg.close();
+    if (a !== "perder" && a !== "borrar" && !nombre) { aviso2.textContent = tr("Escribe un nombre primero.", "Type a name first."); return; }
+    if (a === "borrar") {
+      est.munecos = est.munecos.filter(function (o) { return o.id !== m.id; });
+      dlg.close(); guardar(); dibujar(); return;
+    }
+    if (nombre) m.nombre = nombre;
+    if (a === "guardar") {
+      aviso2.textContent = tr("Guardando…", "Saving…");
+      var id = m.id;
+      A().ready().then(sesion).then(entrar).then(function () {
+        var o = est.munecos.filter(function (x) { return x.id === id; })[0] || m;
+        if (!o.guardado && mios().length >= MAX) throw new Error("lleno");
+        if (est.munecos.indexOf(o) < 0) est.munecos = mios().concat(o, est.munecos.filter(function (x) { return !x.guardado; })).slice(0, MAX);
+        o.nombre = nombre; o.guardado = true; guardar(); dibujar();
+        return subir();
+      }).then(function () { dlg.close(); decir("¡Guardado en tu cuenta!", "Saved to your account!"); })
+        .catch(function (e) { aviso2.textContent = e.message === "lleno" ? tr("Ya tienes 4 muñecos guardados.", "You already have 4 saved.") : tr("No se pudo guardar. Inténtalo otra vez.", "Couldn't save. Try again."); });
+      return;
+    }
+    if (a === "perder") quitarPendiente();
+    else try { localStorage.setItem(PENDIENTE, JSON.stringify({ m: m, t: Date.now() })); } catch (e) {}
+    dlg.close(); guardar(); dibujar();
+    if (a !== "perder") A().open(a);
+  }
+  function sesion() { // al volver a la página, la sesión puede tardar un momento en restaurarse
+    if (A().user()) return;
+    return new Promise(function (ok) { document.addEventListener("authchange", ok, { once: true }); setTimeout(ok, 4000); });
+  }
+  function etiqueta(m) { // nametag estilo Minecraft
+    if (!m.nombre && m.bolas.length < 2) return;
+    var texto = m.nombre || tr("+ Nombre", "+ Name"), t = W < 700 ? 15 : 20;
+    g.save();
+    g.font = t + "px 'Pixelify Sans', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    var w = g.measureText(texto).width + 10, h = t + 6;
+    var x = Math.round(Math.min(W - w / 2, Math.max(w / 2, m.x * W)));
+    var y = Math.round(Math.max(90, base() - (abajo(m.bolas.length) + (m.sombrero != null ? 6 : 1)) * E - h));
+    g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(x - w / 2, y - h / 2, w, h);
+    g.fillStyle = m.nombre ? "#fff" : "rgba(255,255,255,.7)"; g.fillText(texto, x, y + 1);
+    g.restore();
+    etiquetas.push({ m: m, x: x, y: y, w: w, h: h });
+  }
+  function etiquetaEn(x, y) {
+    var e = etiquetas.filter(function (e) { return Math.abs(x - e.x) <= e.w / 2 && Math.abs(y - e.y) <= e.h / 2 + 4; }).pop();
+    return e && e.m;
+  }
 
   function altura(x) {
     var h = est.nieve * (1 + 0.16 * Math.sin(x / 47) + 0.1 * Math.sin(x / 19 + 2));
@@ -128,6 +271,7 @@
     for (var x = 0; x < W; x += 6) { var h = Math.round(altura(x) / 3) * 3; g.fillRect(x, H - h, 6, h); }
     est.suelo.forEach(function (it) { objeto(it, it.x * W, ySuelo(it.x * W), E * 0.75); });
     trozos.forEach(function (p) { g.fillStyle = "#eef4fb"; g.fillRect(p.x, p.y, p.s, p.s); });
+    etiquetas = []; est.munecos.forEach(etiqueta);
     if (!mano) return;
     if (mano.tipo === "item") objeto(mano.it, mano.x, mano.y, E);
     else if (mano.tipo === "bola") {
@@ -230,7 +374,7 @@
       if (Math.hypot(x - mano.x0, y - mano.y0) < 8) return;
       var m = mano.m;
       if (mano.pieza) { mano.pieza.q(); mano.tipo = "item"; mano.it = mano.pieza; }
-      else if (mano.arriba) {   // se levanta la bola de arriba con sus adornos
+      else if (mano.arriba && !(m.guardado && m.bolas.length === 1)) {   // se levanta la bola de arriba con sus adornos
         mano.bola = m.bolas.pop(); mano.tipo = "bola"; mano.tam = 1; mano.rueda = 0;
         if (!m.bolas.length) { if (m.nariz) alSuelo({ t: "zanahoria" }, m.x * W); est.munecos.splice(est.munecos.indexOf(m), 1); }
       } else return;
@@ -253,9 +397,10 @@
       } else if (!m || !poner(a.it, m, a.x, a.y)) alSuelo(a.it, a.x);
     } else if (a.tam >= 0.5) {
       var usada = true;
+      if (m && m.guardado && m.bolas.length >= MAX_BOLAS) { decir("Tu muñeco guardado ya no admite más bolas", "Your saved snowman is full"); dibujar(); return; }
       if (m && m.bolas.length >= MAX_BOLAS) { if (a.nueva) est.nieve -= COSTO; dibujar(); romper(m); guardar(); return; }
       if (m) m.bolas.push(a.bola);
-      else if (est.munecos.length < MAX) est.munecos.push({ x: Math.min(0.94, Math.max(0.06, a.x / W)), g: 0, bolas: [a.bola] });
+      else if (est.munecos.length < MAX) est.munecos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: Math.min(0.94, Math.max(0.06, a.x / W)), g: 0, bolas: [a.bola] });
       else { usada = false; decir("Máximo 4 muñecos", "4 snowmen max"); }
       if (usada && a.nueva) { est.nieve = Math.max(4, est.nieve - COSTO); hoyos.push({ x: a.x0, p: est.nieve * 0.7 }); }
     }
@@ -263,7 +408,7 @@
   }
 
   function apagado() { return html.classList.contains("sin-efectos") || html.classList.contains("auth-open") || html.classList.contains("lb-open"); }
-  var LIBRE = ".site-header,.fx-toggle,.xmas-panel,input,select,textarea,iframe,[role=dialog]";
+  var LIBRE = ".site-header,.fx-toggle,.xmas-panel,dialog,input,select,textarea,iframe,[role=dialog]";
   function puede(t) { return !apagado() && limpio && zan.complete && !(t.closest && t.closest(LIBRE)); }
 
   /* ---------- Panel de cosméticos ---------- */
@@ -298,13 +443,20 @@
       });
     });
     var reset = document.createElement("button"); reset.type = "button"; reset.className = "xmas-reinicio";
-    reset.addEventListener("click", function () { est = inicial(); hoyos = []; guardar(); dibujar(); });
-    panel.appendChild(reset);
+    reset.addEventListener("click", function () { var quedan = mios(), dueno = est.dueno, sync = est.sync; est = inicial(); est.munecos = quedan; est.dueno = dueno; est.sync = sync; hoyos = []; guardar(); dibujar(); });
+    var nombrar = document.createElement("button"); nombrar.type = "button"; nombrar.className = "xmas-reinicio";
+    nombrar.addEventListener("click", function () {
+      var m = est.munecos[est.munecos.length - 1];
+      if (m) abrirNombre(m); else decir("Primero haz un muñeco", "Build a snowman first");
+    });
+    panel.append(nombrar, reset);
     aviso = document.createElement("p"); aviso.className = "xmas-aviso mono"; aviso.hidden = true; aviso.setAttribute("role", "status");
     function textos() {
       var en = html.lang === "en";
       abrir.textContent = en ? "☃ Cosmetics" : "☃ Cosméticos";
       reset.textContent = en ? "Reset" : "Reiniciar";
+      nombrar.textContent = en ? "Name snowman" : "Poner nombre";
+      dibujar();
       panel.querySelectorAll("p").forEach(function (p) { p.textContent = p.dataset[en ? "en" : "es"]; });
     }
     textos(); new MutationObserver(textos).observe(html, { attributes: true, attributeFilter: ["lang"] });
@@ -336,6 +488,14 @@
     function medir() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; E = W < 700 ? 3.6 : 5.5; g.imageSmoothingEnabled = false; dibujar(); }
     addEventListener("resize", medir); medir();
 
+    est.munecos.forEach(function (m, i) { if (!m.id) m.id = "v" + i + Date.now(); });
+    var fuente = document.createElement("link"); fuente.rel = "stylesheet";
+    fuente.href = "https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap";
+    fuente.onload = function () { if (document.fonts) document.fonts.load("20px 'Pixelify Sans'").then(dibujar); };
+    document.head.appendChild(fuente);
+    document.addEventListener("authchange", function (e) { if (e.detail.user) entrar(); else salir(); });
+    if (A() && A().user()) entrar();
+
     setInterval(function () { // vuelve a nevar: sube el nivel y se rellenan los hoyos
       if (document.hidden || apagado() || (est.nieve >= 46 && !hoyos.length)) return;
       est.nieve = Math.min(46, est.nieve + 1);
@@ -344,6 +504,8 @@
     }, 1500);
     addEventListener("pointerdown", function (e) {
       comerClick = false;
+      tocada = !e.button && puede(e.target) && etiquetaEn(e.clientX, e.clientY);
+      if (tocada) return;
       if (e.button || !puede(e.target) || !empezar(e.clientX, e.clientY)) return;
       comerClick = mano.tipo === "tocar" && !mano.soloGirar; // un toque simple sobre un enlace tapado por la nieve sigue funcionando
     });
@@ -360,6 +522,7 @@
     addEventListener("mousedown", function (e) { if (mano) e.preventDefault(); });
     addEventListener("dragstart", function (e) { if (mano) e.preventDefault(); });
     addEventListener("click", function (e) {
+      if (tocada) { e.preventDefault(); e.stopPropagation(); var m = tocada; tocada = null; abrirNombre(m); return; }
       if (comerClick && !e.target.closest(LIBRE)) { e.preventDefault(); e.stopPropagation(); }
       comerClick = false;
     }, true);

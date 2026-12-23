@@ -640,6 +640,7 @@
   document.addEventListener("langchange", function () { applyModalText(); applyMenuText(); renderUser(); });
 
   window.MCAuth = {
+    open: openModal,
     configured: configured,
     ready: function () { return loadSdk(); },
     client: function () { return client; },
