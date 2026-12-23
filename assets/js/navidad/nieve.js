@@ -412,6 +412,23 @@
   var LIBRE = ".site-header,.fx-toggle,.xmas-panel,dialog,input,select,textarea,iframe,[role=dialog]";
   function puede(t) { return !apagado() && limpio && zan.complete && !(t.closest && t.closest(LIBRE)); }
 
+  /* ---------- Armar a toques (pensado para celular): actúa sobre el último muñeco ---------- */
+  function armar(que) {
+    var m = est.munecos[est.munecos.length - 1];
+    if (que === "nuevo") {
+      if (est.munecos.length >= MAX) return decir("Máximo 4 muñecos", "4 snowmen max");
+      var x = [0.5, 0.32, 0.68, 0.14, 0.86].filter(function (p) { return est.munecos.every(function (o) { return Math.abs(o.x - p) > 0.12; }); })[0] || 0.9;
+      est.munecos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: x, g: 1, bolas: [{}, {}, {}], cara: true, nariz: true });
+    } else if (!m) return decir("Primero haz un muñeco", "Build a snowman first");
+    else if (que === "mas") {
+      if (m.bolas.length >= MAX_BOLAS) return decir("Ya no admite más bolas", "It can't take more balls");
+      m.bolas.push({});
+    } else if (m.bolas.length > 1) m.bolas.pop();
+    else if (!m.guardado) est.munecos.pop();
+    else return decir("Bórralo tocando su nombre", "Tap its name to delete it");
+    guardar(); dibujar();
+  }
+
   /* ---------- Panel de cosméticos ---------- */
   function crearPanel() {
     var abrir = document.createElement("button");
@@ -443,6 +460,13 @@
         });
       });
     });
+    var acciones = document.createElement("div"); acciones.className = "xmas-acciones";
+    [["nuevo", "☃ Hacer muñeco", "☃ Build snowman"], ["mas", "+ Bola", "+ Ball"], ["menos", "− Bola", "− Ball"]].forEach(function (a) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "xmas-reinicio"; b.dataset.es = a[1]; b.dataset.en = a[2];
+      b.addEventListener("click", function () { armar(a[0]); });
+      acciones.appendChild(b);
+    });
+    panel.prepend(acciones);
     var reset = document.createElement("button"); reset.type = "button"; reset.className = "xmas-reinicio";
     reset.addEventListener("click", function () { var quedan = mios(), dueno = est.dueno, sync = est.sync; est = inicial(); est.munecos = quedan; est.dueno = dueno; est.sync = sync; hoyos = []; guardar(); dibujar(); });
     var nombrar = document.createElement("button"); nombrar.type = "button"; nombrar.className = "xmas-reinicio";
@@ -458,7 +482,7 @@
       reset.textContent = en ? "Reset" : "Reiniciar";
       nombrar.textContent = en ? "Name snowman" : "Poner nombre";
       dibujar();
-      panel.querySelectorAll("p").forEach(function (p) { p.textContent = p.dataset[en ? "en" : "es"]; });
+      panel.querySelectorAll("p, .xmas-acciones button").forEach(function (p) { p.textContent = p.dataset[en ? "en" : "es"]; });
     }
     textos(); new MutationObserver(textos).observe(html, { attributes: true, attributeFilter: ["lang"] });
     abrir.addEventListener("click", function () { panel.hidden = !panel.hidden; });

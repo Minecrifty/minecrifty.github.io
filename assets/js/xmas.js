@@ -158,7 +158,7 @@
       document.body.appendChild(ar);
     } else {                       // muñeco de nieve
       var sc = document.createElement("script");
-      sc.src = assets + "js/navidad/nieve.js?v=4";
+      sc.src = assets + "js/navidad/nieve.js?v=5";
       document.body.appendChild(sc);
     }
     snow();

@@ -194,3 +194,15 @@ html.hw-llega::after { content: ""; position: fixed; inset: 0; z-index: 899; bac
 .xmas-nombre button[hidden] { display: none; }
 .xmas-nombre button[data-a="guardar"], .xmas-nombre button[data-a="signup"] { background: #2f9e5b; }
 .xmas-panel .xmas-reinicio { margin-bottom: 6px; }
+
+/* Botones para armar el muñeco a toques y panel para celular */
+.xmas-panel .xmas-acciones { display: grid; grid-template-columns: 1fr 1fr; }
+.xmas-panel .xmas-acciones button { width: 100%; height: 42px; padding: 0; margin: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.xmas-panel .xmas-acciones button:first-child { grid-column: 1 / -1; background: #2f9e5b; }
+@media (max-width: 700px) {
+  .xmas-panel { left: 8px; right: 8px; width: auto; top: 80px; bottom: auto; max-height: 58vh; max-height: 58dvh; }
+  .xmas-panel p { display: none; }
+  .xmas-panel div { justify-content: center; margin-bottom: 6px; }
+  .xmas-panel div button { width: 44px; height: 44px; }
+  .xmas-panel canvas { width: 40px; height: 40px; margin: auto; }
+}
