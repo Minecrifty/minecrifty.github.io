@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skins — Minecrifty</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#101014">
+<link rel="icon" href="../favicon.ico?v=8" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=8">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=8">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../assets/css/xmas.css?v=15">
+<script src="../assets/js/xmas.js?v=12"></script>
+<script src="../assets/js/halloween/murcielago.js?v=2"></script>
+<script>document.documentElement.classList.add("js")</script>
+<style>
+  .sk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:1rem; }
+  .sk-card { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1rem .75rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+  .sk-card:hover { border-color:var(--accent); }
+  .sk-stage { --u:6px; --ry:24deg; position:relative; width:100%; height:220px; perspective:900px; cursor:grab; touch-action:pan-y; }
+  .sk-stage:active { cursor:grabbing; }
+  .sk-card .sk-name { line-height:1.3; letter-spacing:0; max-width:100%; margin:0; overflow-wrap:anywhere; text-align:center; font-size:1rem; }
+  .sk-user { margin:-.6rem 0 0; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; text-align:center; }
+  .sk-card .pf-btn { margin-top:auto; }
+  .sk-bar { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:1.25rem; }
+  .sk-bar p { margin:0; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip">Saltar al contenido</a>
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="../" aria-label="Minecrifty, ir al inicio" data-i18n-attr="aria-label:brand.label">
+      <span class="brand-pix" aria-hidden="true"><img class="b1" src="../assets/img/brand-1.png" width="42" height="47" alt=""><img class="b2" src="../assets/img/brand-2.png" width="42" height="47" alt=""></span><span>Minecrifty</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Navegación principal" data-i18n-attr="aria-label:nav.label">
+      <ul>
+        <li><a href="../" data-i18n="nav.home">Inicio</a></li>
+        <li><a href="../projects/" data-i18n="nav.projects">Addons</a></li>
+        <li><a href="../events/" data-i18n="nav.events">Eventos</a></li>
+        <li><a href="../models/" data-i18n="nav.models">Modelos</a></li>
+        <li><a href="../youtube/" data-i18n="nav.youtube">YouTube</a></li>
+        <li class="nav-auth"><div class="auth-split" role="group" aria-label="Cuenta" data-i18n-attr="aria-label:auth.label">
+          <button type="button" class="auth-login" data-auth="login" data-i18n="auth.login">Iniciar sesión</button>
+          <button type="button" class="auth-signup" data-auth="signup" data-i18n="auth.signup">Registrarse</button>
+    </div></li>
+      </ul>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.label">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <div class="auth-split" role="group" aria-label="Cuenta" data-i18n-attr="aria-label:auth.label">
+      <button type="button" class="auth-login" data-auth="login" data-i18n="auth.login">Iniciar sesión</button>
+      <button type="button" class="auth-signup" data-auth="signup" data-i18n="auth.signup">Registrarse</button>
+    </div>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Menú" data-i18n-attr="aria-label:nav.menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="page">
+<main id="main">
+  <section class="section" style="padding-top:clamp(2rem,4vw,3rem)">
+    <div class="container">
+      <h1>Skins</h1>
+      <div class="sk-bar">
+        <p id="sk-msg" role="status">Cargando…</p>
+        <button type="button" class="pf-btn" id="sk-login" data-auth="login" hidden>Iniciar sesión</button>
+      </div>
+      <div class="sk-grid" id="sk-grid"></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-row">
+      <p class="mono">© <span data-year>2026</span> Minecrifty</p>
+      <p class="footer-links mono">
+        <a href="https://www.youtube.com/@Minecrifty" target="_blank" rel="noopener">YouTube ↗</a>
+        <a href="https://github.com/Minecrifty" target="_blank" rel="noopener">GitHub ↗</a>
+      </p>
+    </div>
+    <p class="footer-note" data-i18n="footer.note">Minecraft es una marca de Mojang Studios. Este sitio es independiente y no está afiliado a Mojang ni a Microsoft.</p>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/config.js?v=28"></script>
+<script src="../assets/js/videos.js?v=28"></script>
+<script src="../assets/js/i18n.js?v=32"></script>
+<script src="../assets/js/main.js?v=29"></script>
+<script src="../assets/js/char.js?v=32"></script>
+<script src="../assets/js/auth.js?v=32"></script>
+<script src="../assets/js/profile.js?v=29"></script>
+<script src="../assets/js/skins.js?v=1"></script>
+<script src="../assets/js/halloween/susto.js?v=3"></script>
+</body>
+</html>

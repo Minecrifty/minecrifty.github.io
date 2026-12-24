@@ -21,6 +21,8 @@
   var lastFocus = null;
   var busy = false;
   var menu = null;
+  var admin = false;         // solo decide si se muestra "Skins" en el menú; el permiso real lo da Supabase
+  var BASE = document.currentScript.src.replace(/assets\/js\/auth\.js.*$/, "");
 
   function lang() { return (document.documentElement.lang || "es").indexOf("en") === 0 ? "en" : "es"; }
   function t(key) {
@@ -209,10 +211,19 @@
       resolved = true;
       if (!user) { profile = null; saveHint(); }
       else if (changed || !profile) { profile = null; loadProfile(); }
+      if (changed || !user) { admin = false; checkAdmin(); }
       renderUser();
       if (event === "PASSWORD_RECOVERY") openModal("recover");
       document.dispatchEvent(new CustomEvent("authchange", { detail: { user: user } }));
     }, 0);
+  }
+
+  function checkAdmin() {
+    if (!client || !user) return;
+    var uid = user.id;
+    client.rpc("es_admin").then(function (res) {
+      if (user && user.id === uid) { admin = res.data === true; renderUser(); }
+    }, function () {});
   }
 
   var loading = null, loadingUid = null;
@@ -522,6 +533,7 @@
       '<div class="user-pop" role="menu" hidden>' +
       '  <div class="user-pop-head"><strong class="user-pop-name"></strong><small class="user-pop-email"></small></div>' +
       '  <button type="button" role="menuitem" data-user="profile" data-i18n="user.profile">Perfil</button>' +
+      '  <button type="button" role="menuitem" data-user="skins" hidden>Skins</button>' +
       '  <button type="button" role="menuitem" data-user="logout" data-i18n="auth.logout">Cerrar sesión</button>' +
       '</div>';
     bar.insertBefore(menu, bar.querySelector(".nav-toggle"));
@@ -533,6 +545,7 @@
       if (!b) return;
       togglePop(false);
       if (b.getAttribute("data-user") === "logout") signOut();
+      else if (b.getAttribute("data-user") === "skins") location.href = BASE + "skins/";
       else if (window.MCProfile) window.MCProfile.open();
     });
     document.addEventListener("click", function (e) { if (menu && !menu.contains(e.target)) togglePop(false); });
@@ -567,7 +580,7 @@
   }
 
   function signOut() {
-    user = null; profile = null; saveHint(); renderUser();
+    user = null; profile = null; admin = false; saveHint(); renderUser();
     if (client) client.auth.signOut().catch(function () {});
   }
 
@@ -583,6 +596,7 @@
     paintAvatar(menu.querySelector(".avatar"), name, url);
     menu.querySelector(".user-pop-name").textContent = name;
     menu.querySelector(".user-pop-email").textContent = (user && user.email) || "";
+    menu.querySelector('[data-user="skins"]').hidden = !(user && admin);
     if (!active) togglePop(false);
   }
 

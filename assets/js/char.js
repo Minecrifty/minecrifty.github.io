@@ -107,23 +107,24 @@
   }
 
   /* Arma el cuerpo completo: mismas piezas para el panel de cuentas y para la portada */
-  function cuerpo() {
+  function cuerpo(delgado) {
+    var a = delgado ? 3 : 4;   // ancho de los brazos
     // x, y, ancho, alto, fondo (en píxeles de Minecraft) · origen de la skin base y de la capa exterior
     return {
       piernaDer: limb("mc-leg-r", 4, 20, 4, 12, 4, [0, 16], [0, 32], 0.5, "50% 0"),
       piernaIzq: limb("mc-leg-l", 8, 20, 4, 12, 4, [16, 48], [0, 48], 0.5, "50% 0"),
       cuerpo:    limb("mc-body", 4, 8, 8, 12, 4, [16, 16], [16, 32], 0.5, null),
-      brazoDer:  limb("mc-arm-r", 0, 8, 4, 12, 4, [40, 16], [40, 32], 0.5, "50% " + U(2)),
-      brazoIzq:  limb("mc-arm-l", 12, 8, 4, 12, 4, [32, 48], [48, 48], 0.5, "50% " + U(2)),
+      brazoDer:  limb("mc-arm-r", 4 - a, 8, a, 12, 4, [40, 16], [40, 32], 0.5, "50% " + U(2)),
+      brazoIzq:  limb("mc-arm-l", 12, 8, a, 12, 4, [32, 48], [48, 48], 0.5, "50% " + U(2)),
       cabeza:    limb("mc-head", 4, 0, 8, 8, 8, [0, 0], [32, 0], 1, "50% 100%")
     };
   }
 
   /* Una figura aparte con otra skin (la usa la portada). Devuelve el elemento y sus piezas. */
-  function figura(skinUrl) {
+  function figura(skinUrl, delgado) {
     var antes = headFront, el = div("mc");
     skinFija = skinUrl;
-    var piezas = cuerpo();
+    var piezas = cuerpo(delgado);
     skinFija = "";
     headFront = antes;
     Object.keys(piezas).forEach(function (k) { el.appendChild(piezas[k]); });

@@ -132,3 +132,8 @@ suscriptores · vistas totales · vistas del último video · subs que faltan pa
 Con los secretos `YT_CLIENT_ID`, `YT_CLIENT_SECRET` y `YT_REFRESH_TOKEN` en GitHub (Settings → Secrets → Actions), el script consulta el
 reporte diario de YouTube Analytics (permiso `yt-analytics.readonly`) y las gráficas salen completas desde el primer día. Sin ellos,
 usa la foto diaria. Analytics suele tener 1–2 días de retraso. La app de Google Cloud debe estar "En producción" para que el token no caduque a los 7 días.
+
+## Galería privada de skins
+
+Página `/skins/`: nametags y skins en 3D, con descarga como `nametag.png`. Ejecuta `supabase/admin.sql` una vez
+(pon ahí el correo de tu cuenta). Solo las cuentas de la tabla `admins` reciben datos y ven "Skins" en el menú de usuario.
