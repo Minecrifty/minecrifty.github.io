@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "cer1cIKuvUc",
+      "title": "Soy ese #minecraft # #bestminecraftclips #viral #memes #fyp #funny #shorts #viralvideo #humor",
+      "published": "2026-12-24"
+    },
+    {
       "id": "o7Z5Gr_wyUs",
       "title": "Gracias 🤩 #minecraft #bestminecraftclips #memes #viral #humor #shorts #fyp #viralvideo",
       "published": "2026-12-23"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "fiDBjmBPvq8",
       "title": "Suerte? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #memes #shorts",
       "published": "2026-12-04"
-    },
-    {
-      "id": "0bjwwBIrTtU",
-      "title": "eres ordeñado? #minecraft #viral #bestminecraftclips #minecraftmemes #memes #funny #fyp #shorts",
-      "published": "2026-12-02"
     }
   ]
 };
