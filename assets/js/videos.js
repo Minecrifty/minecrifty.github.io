@@ -64,6 +64,16 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "o7Z5Gr_wyUs",
+      "title": "Gracias 🤩 #minecraft #bestminecraftclips #memes #viral #humor #shorts #fyp #viralvideo",
+      "published": "2026-12-23"
+    },
+    {
+      "id": "3z6Ce1F8wiw",
+      "title": "🥀 #minecraft #bestminecraftclips #memes #viral #shorts #funny #fyp #humor #viralvideo",
+      "published": "2026-12-22"
+    },
+    {
       "id": "oE0phXepEXY",
       "title": "yaaaa #minecraft #bestminecraftclips #viral #memes #humor #funny #fyp #shorts #viralvideo",
       "published": "2026-12-19"
@@ -112,16 +122,6 @@ window.SITE_VIDEOS = {
       "id": "0bjwwBIrTtU",
       "title": "eres ordeñado? #minecraft #viral #bestminecraftclips #minecraftmemes #memes #funny #fyp #shorts",
       "published": "2026-12-02"
-    },
-    {
-      "id": "JlSkYHDI32o",
-      "title": "si pasa #minecraft #bestminecraftclips #viral #minecraftmemes #fyp #humor #funny #minecraftjava",
-      "published": "2026-11-28"
-    },
-    {
-      "id": "LzCe_eA2Fiw",
-      "title": "Mi bro #minecraft #viral #bestminecraftclips #minecraftmemes #shorts #viral #video",
-      "published": "2026-11-27"
     }
   ]
 };
