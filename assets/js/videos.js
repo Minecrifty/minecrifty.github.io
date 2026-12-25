@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "GAwdW-trbx8",
+      "title": "El vale mas #minecraft #bestminecraftclips #viral #memes #humor #shorts #fyp #funny #viralvideo",
+      "published": "2026-12-25"
+    },
+    {
       "id": "cer1cIKuvUc",
       "title": "Soy ese #minecraft # #bestminecraftclips #viral #memes #fyp #funny #shorts #viralvideo #humor",
       "published": "2026-12-24"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "HPOaCrRhbcw",
       "title": "Cual es? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #funny #memes #shorts",
       "published": "2026-12-05"
-    },
-    {
-      "id": "fiDBjmBPvq8",
-      "title": "Suerte? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #memes #shorts",
-      "published": "2026-12-04"
     }
   ]
 };
