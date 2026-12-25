@@ -20,9 +20,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=8">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=8">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=8">
-<link rel="stylesheet" href="../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../assets/css/style.css?v=34">
 <link rel="stylesheet" href="../assets/css/xmas.css?v=15">
-<script src="../assets/js/xmas.js?v=12"></script>
+<script src="../assets/js/xmas.js?v=13"></script>
 <script src="../assets/js/halloween/murcielago.js?v=2"></script>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -72,6 +72,10 @@
     <div class="container plist">
     <!-- Cada evento es un <article class="prow ev-card">. Al hacer clic se despliega .ev-more (info + imágenes).
          El carrusel de "Eventos destacados" del inicio lee estas tarjetas automáticamente. -->
+    <header class="ev-cat reveal" id="eventos">
+      <h2 data-i18n="events.cat.big">Eventos</h2>
+      <p><span data-i18n="events.cat.big.desc">Eventos grandes, con registro de personas, que se realizan en una sola fecha específica.</span></p>
+    </header>
     <article class="prow ev-card reveal" id="tictactoe">
       <div class="media prow-thumb ev-logo"><img src="../assets/img/events/tictactoe.webp" alt="Logo de TicTacToe" data-i18n-attr="alt:alt.13" width="1600" height="347" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
       <div class="prow-main">
@@ -127,6 +131,10 @@
         </ul>
       </div>
     </article>
+    <header class="ev-cat reveal" id="minieventos">
+      <h2 data-i18n="events.cat.mini">Minieventos</h2>
+      <p><span data-i18n="events.cat.mini.desc">Eventos que cualquiera puede jugar cuando estén disponibles. Se publican en</span> <a href="https://discord.gg/geG6v68TKf" target="_blank" rel="noopener">Discord ↗</a></p>
+    </header>
     <article class="prow ev-card reveal" id="crifty-evento">
       <div class="media prow-thumb ev-logo"><img src="../assets/img/events/crifty-evento.webp" alt="Logo de CriftyEvento" data-i18n-attr="alt:alt.18" width="1120" height="460" loading="lazy" decoding="async"><span class="media-placeholder mono" data-i18n="common.imgsoon">Imagen próximamente</span></div>
       <div class="prow-main">
@@ -229,7 +237,7 @@
       <p class="mono">© <span data-year>2026</span> Minecrifty</p>
       <p class="footer-links mono">
         <a href="https://www.youtube.com/@Minecrifty" target="_blank" rel="noopener">YouTube ↗</a>
-        <a href="https://github.com/Minecrifty" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://discord.gg/geG6v68TKf" target="_blank" rel="noopener">Discord ↗</a>
       </p>
     </div>
     <p class="footer-note" data-i18n="footer.note">Minecraft es una marca de Mojang Studios. Este sitio es independiente y no está afiliado a Mojang ni a Microsoft.</p>
@@ -238,7 +246,7 @@
 </div>
 <script src="../assets/js/config.js?v=28"></script>
 <script src="../assets/js/videos.js?v=28"></script>
-<script src="../assets/js/i18n.js?v=32"></script>
+<script src="../assets/js/i18n.js?v=33"></script>
 <script src="../assets/js/main.js?v=29"></script>
 <script src="../assets/js/char.js?v=32"></script>
 <script src="../assets/js/auth.js?v=32"></script>

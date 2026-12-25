@@ -1,19 +1,22 @@
-/* Navidad: la nieve se acumula abajo y con el mouse o el dedo se arma un muñeco de nieve.
+/* Navidad: la nieve se acumula sobre los botones; al pasar el cursor (o el dedo) se quita y se junta en una bola.
+ * Cuando la bola está lista cae sola al suelo y se apila en el muñeco que tenga debajo. Los muñecos miran el cursor.
  * Modelo (geometry.snowgolem.v1.8) y texturas (gólem de nieve y zanahoria) de Mojang, de github.com/Mojang/bedrock-samples.
- * Arrastrar en la nieve = rodar una bola · soltarla sobre otra = apilar (hasta 3) · arrastrar zanahoria a la cabeza = nariz
- * Arrastrar la bola de arriba = quitarla o moverla · tocar un muñeco = girarlo */
+ * Arrastrar zanahoria a la cabeza = nariz · arrastrar la bola de arriba = quitarla o moverla · tocar un muñeco = girarlo */
 (function () {
   "use strict";
   var html = document.documentElement;
   var assets = document.currentScript.src.replace(/js\/navidad\/nieve\.js.*$/, "");
   var tex = new Image(), zan = new Image();
   var cv, g, W = 0, H = 0, E = 6, mano = null, comerClick = false, trozos = [], panel, aviso, limpio;
-  var LADOS = [11, 9.5, 8.2, 7.2, 6.4, 5.8], MAX_BOLAS = 6, MAX = 4, COSTO = 4, GIROS = [-0.55, 0, 0.55];
+  var LADOS = [11, 9.5, 8.2, 7.2, 6.4, 5.8], MAX_BOLAS = 6, MAX = 4, GIROS = [-0.55, 0, 0.55];
   var COLORES = ["#d62430", "#2f9e5b", "#2f6fe0", "#f0c020"];
   function inicial() {
-    return { nieve: 24, munecos: [], suelo: [] };
+    return { munecos: [], suelo: [] };
   }
-  var est = inicial(), hoyos = [];
+  var est = inicial();
+  // nieve de los botones (empieza vacía), bola que se va juntando con el cursor y bolas que van cayendo
+  var BOTONES = ".btn,.menu-btn,.pf-btn,.auth-split,.lang-switch,.nav-toggle,.fx-toggle,.ev-toggle";
+  var nieveBtn = new WeakMap(), COL = 4, TOPE = 11, LLENA = 230, carga_ = 0, puntero = null, caen = [], cuadro = 0;
   try { est = JSON.parse(sessionStorage.getItem("nieve2")) || est; } catch (e) {}
   // en el suelo solo queda lo que alguien tiró desde Cosméticos (cos)
   est.suelo = (est.suelo || []).filter(function (it) { return it.cos; });
@@ -162,11 +165,6 @@
     return e && e.m;
   }
 
-  function altura(x) {
-    var h = est.nieve * (1 + 0.16 * Math.sin(x / 47) + 0.1 * Math.sin(x / 19 + 2));
-    hoyos.forEach(function (o) { var d = Math.abs(x - o.x) / 60; if (d < 1) h -= o.p * (1 - d * d); });
-    return Math.max(4, h);
-  }
   function base() { return H - 14; }
   function abajo(n) { for (var y = 0.3, i = 0; i < n; i++) y += LADOS[i] - 0.2; return y; }
 
@@ -226,9 +224,18 @@
     g.drawImage(zan, 0, 6, 10, 10, -8 * u, -2 * u, 10 * u, 10 * u);
     g.restore();
   }
-  function cara(o, y, l) { // ojos y boca del gólem oficial (cabeza, cara de 8×8 en 8,8)
+  function cara(o, y, l, baja) { // ojos y boca del gólem oficial (cabeza, cara de 8×8 en 8,8)
     var k = l / 8, d = tex.ojos;
-    d.forEach(function (p) { punto(o, -l / 2 + p[0] * k, y + l - (p[1] + 1) * k, l / 2 + 0.05, k, "#14141a"); });
+    d.forEach(function (p) { punto(o, -l / 2 + p[0] * k, y + l - (p[1] + 1) * k - baja * k, l / 2 + 0.05, k, "#14141a"); });
+  }
+  // hacia dónde voltea la cabeza para ver el cursor: giro a los lados y ojos arriba o abajo
+  function mirada(m) {
+    if (!puntero) return { giro: GIROS[m.g], baja: 0 };
+    var n = m.bolas.length, x = m.x * W, y = base() - (abajo(n - 1) + LADOS[n - 1] / 2) * E;
+    return {
+      giro: Math.max(-0.85, Math.min(0.85, Math.atan2(puntero.x - x, 45 * E))),
+      baja: Math.max(-1, Math.min(1, (puntero.y - y) / (30 * E)))
+    };
   }
   function muneco(m) {
     var o = { x: m.x * W, y: base(), e: E, giro: GIROS[m.g] }, atras = o.giro > 0 ? 1 : -1, n = m.bolas.length;
@@ -241,17 +248,18 @@
       });
     }
     brazos(atras);
+    var ve = mirada(m), cabeza = { x: o.x, y: o.y, e: E, giro: ve.giro };
     m.bolas.forEach(function (b, i) {
-      var l = LADOS[i], y = abajo(i), d = i ? 10 : 12;
-      caja(o, -l / 2, y, -l / 2, l, l, l, null, [0, i ? 16 : 36, d]);
-      if (b.botones) [0.22, 0.44, 0.66].forEach(function (f) { punto(o, -0.55, y + l * f, l / 2 + 0.05, 1.1, "#1b1b22"); });
+      var l = LADOS[i], y = abajo(i), d = i ? 10 : 12, q = i === n - 1 ? cabeza : o;
+      caja(q, -l / 2, y, -l / 2, l, l, l, null, [0, i ? 16 : 36, d]);
+      if (b.botones) [0.22, 0.44, 0.66].forEach(function (f) { punto(q, -0.55, y + l * f, l / 2 + 0.05, 1.1, "#1b1b22"); });
       if (i === n - 1) {
-        if (m.cara) cara(o, y, l);
-        if (m.nariz) { var p = proyectar([0, y + l * 0.45, l / 2], o.giro); nariz(o.x + p[0] * E, o.y - p[1] * E, E, o.giro < 0 ? -1 : 1); }
+        if (m.cara) cara(q, y, l, ve.baja);
+        if (m.nariz) { var p = proyectar([0, y + l * (0.45 - ve.baja / 8), l / 2], q.giro); nariz(q.x + p[0] * E, q.y - p[1] * E, E, q.giro < 0 ? -1 : 1); }
       }
-      if (b.bufanda != null) bufanda(o, y + l, l, b.bufanda);
+      if (b.bufanda != null) bufanda(q, y + l, l, b.bufanda);
     });
-    if (m.sombrero != null) sombrero(o, abajo(n) + 0.1, LADOS[n - 1], m.sombrero);
+    if (m.sombrero != null) sombrero(cabeza, abajo(n) + 0.1, LADOS[n - 1], m.sombrero);
     brazos(-atras);
   }
   function objeto(it, x, y, e) {
@@ -267,12 +275,14 @@
   function dibujar() {
     if (!g) return;
     g.clearRect(0, 0, W, H);
+    nieveEnBotones(); // primero: los muñecos quedan por delante
     est.munecos.forEach(muneco);
+    est.suelo.forEach(function (it) { objeto(it, it.x * W, ySuelo(), E * 0.75); });
     g.fillStyle = "#eef4fb";
-    for (var x = 0; x < W; x += 6) { var h = Math.round(altura(x) / 3) * 3; g.fillRect(x, H - h, 6, h); }
-    est.suelo.forEach(function (it) { objeto(it, it.x * W, ySuelo(it.x * W), E * 0.75); });
     trozos.forEach(function (p) { g.fillStyle = "#eef4fb"; g.fillRect(p.x, p.y, p.s, p.s); });
     etiquetas = []; est.munecos.forEach(etiqueta);
+    caen.forEach(function (b) { pintarBola(b.x, b.y, tamBola(1), b.a); });
+    if (carga_ && puntero && !apagado()) pintarBola(puntero.x + 16, puntero.y + 18, tamBola(carga_ / LLENA), carga_ / 25);
     if (!mano) return;
     if (mano.tipo === "item") objeto(mano.it, mano.x, mano.y, E);
     else if (mano.tipo === "bola") {
@@ -282,7 +292,110 @@
       g.restore();
     }
   }
-  function ySuelo(x) { return H - Math.max(10, altura(x) * 0.8) - E; }
+  function ySuelo() { return H - 14 - E; }
+
+  /* ---------- Nieve sobre los botones ---------- */
+  function botones() {
+    return Array.prototype.filter.call(document.querySelectorAll(BOTONES), function (b) { return !b.closest(".xmas-panel,.auth-modal,dialog"); });
+  }
+  // solo si el botón está a la vista (no escondido, ni tapado por la barra o un menú)
+  function rectVisible(b) {
+    var r = b.getBoundingClientRect();
+    if (r.width < 8 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) return null;
+    var t = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2)));
+    return t && (b === t || b.contains(t)) && getComputedStyle(b).visibility !== "hidden" ? r : null;
+  }
+  function columnas(b, ancho) {
+    var n = Math.max(1, Math.round(ancho / COL)), c = nieveBtn.get(b);
+    if (!c || c.length !== n) { c = []; for (var i = 0; i < n; i++) c.push(0); nieveBtn.set(b, c); }
+    return c;
+  }
+  function nevar() {
+    if (document.hidden || apagado()) return;
+    var cambio = false;
+    botones().forEach(function (b) {
+      var r = rectVisible(b);
+      if (!r) return;
+      var c = columnas(b, r.width);
+      for (var i = 0; i < c.length; i++) {
+        var max = TOPE * Math.min(1, 0.45 + Math.min(i, c.length - 1 - i) / 5); // en las orillas cabe menos
+        if (c[i] < max && Math.random() < 0.35) { c[i] = Math.min(max, c[i] + 1); cambio = true; }
+      }
+    });
+    if (cambio) pedir();
+  }
+  function nieveEnBotones() {
+    if (apagado()) return;
+    botones().forEach(function (b) {
+      var c = nieveBtn.get(b), r = c && rectVisible(b);
+      if (!r) return;
+      var w = r.width / c.length;
+      c.forEach(function (h, i) {
+        if (!h) return;
+        var a = Math.round(h / 2) * 2 || 2, x = Math.floor(r.left + i * w);
+        g.fillStyle = "#eef4fb"; g.fillRect(x, Math.round(r.top) - a + 3, Math.ceil(w), a);
+        g.fillStyle = "#c3d4ea"; g.fillRect(x, Math.round(r.top) + 1, Math.ceil(w), 2);
+      });
+    });
+  }
+  // el cursor quita la nieve por donde pasa y la junta en la bola
+  function barrer(x, y) {
+    var quitado = 0;
+    botones().forEach(function (b) {
+      var c = nieveBtn.get(b), r = c && rectVisible(b);
+      if (!r || x < r.left - 10 || x > r.right + 10 || y < r.top - TOPE - 8 || y > r.bottom) return;
+      var w = r.width / c.length;
+      for (var i = 0; i < c.length; i++) {
+        if (!c[i] || Math.abs(r.left + (i + 0.5) * w - x) > 11) continue;
+        quitado += c[i];
+        if (trozos.length < 60) trozos.push({ x: r.left + i * w, y: r.top - c[i], vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 2, s: 3 });
+        c[i] = 0;
+      }
+    });
+    if (!quitado) return;
+    carga_ += quitado;
+    if (carga_ >= LLENA) { carga_ = 0; caen.push({ x: x, y: y, vy: 0, a: 0 }); }
+    pedir();
+  }
+  function tamBola(t) { return LADOS[0] * E * (0.25 + 0.55 * t); }
+  function pintarBola(x, y, t, ang) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.drawImage(limpio, 10, 26, 10, 10, -t / 2, -t / 2, t, t);
+    g.restore();
+  }
+  // una bola que llega al suelo se apila en el muñeco cercano (hasta 3) o empieza uno nuevo
+  function aterrizar(x) {
+    var m = cercano(x);
+    if (!m || m.bolas.length >= 3) {
+      if (est.munecos.length < MAX) {
+        var p = Math.min(0.94, Math.max(0.06, x / W));
+        if (est.munecos.some(function (o) { return Math.abs(o.x - p) < 0.11; })) p = [0.5, 0.32, 0.68, 0.14, 0.86].filter(function (q) { return est.munecos.every(function (o) { return Math.abs(o.x - q) > 0.12; }); })[0] || p;
+        est.munecos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: p, g: 1, bolas: [{}], cara: true });
+        return;
+      }
+      m = est.munecos.filter(function (o) { return o.bolas.length < 3; })[0];
+      if (!m) return decir("Máximo 4 muñecos", "4 snowmen max");
+    }
+    m.bolas.push({});
+    m.cara = true;
+  }
+
+  /* Un solo bucle: se redibuja cuando algo cambia y sigue mientras haya cosas cayendo */
+  function pedir() { if (!cuadro) cuadro = requestAnimationFrame(animar); }
+  function animar() {
+    cuadro = 0;
+    trozos.forEach(function (p) { p.vy += 0.45; p.x += p.vx; p.y += p.vy; });
+    trozos = trozos.filter(function (p) { return p.y < H; });
+    var llegaron = false;
+    caen = caen.filter(function (b) {
+      b.vy += 0.9; b.y += b.vy; b.a += 0.15;
+      if (b.y < H - 14 - tamBola(1) / 2) return true;
+      aterrizar(b.x); llegaron = true; return false;
+    });
+    if (llegaron) guardar();
+    dibujar();
+    if (trozos.length || caen.length) pedir();
+  }
 
   /* ---------- Jugar ---------- */
   function cercano(x) {
@@ -321,14 +434,8 @@
     m.bolas.forEach(function (b) { if (b.izq != null) alSuelo({ t: "palo", v: b.izq }, m.x * W - 60); if (b.der != null) alSuelo({ t: "palo", v: b.der }, m.x * W + 60); });
     if (m.nariz) alSuelo({ t: "zanahoria" }, m.x * W + 30);
     est.munecos.splice(est.munecos.indexOf(m), 1);
-    est.nieve = Math.min(46, est.nieve + 12);
     decir("¡El muñeco se rompió!", "The snowman broke!");
-    (function caer() {
-      trozos.forEach(function (p) { p.vy += 0.45; p.x += p.vx; p.y += p.vy; });
-      trozos = trozos.filter(function (p) { return p.y < H; });
-      dibujar();
-      if (trozos.length) requestAnimationFrame(caer);
-    })();
+    pedir();
   }
   function decir(es, en) {
     aviso.textContent = html.lang === "en" ? en : es; aviso.hidden = false;
@@ -339,7 +446,7 @@
     var i, m;
     for (i = est.suelo.length - 1; i >= 0; i--) {
       var it = est.suelo[i];
-      if (Math.abs(x - it.x * W) < E * 5 && Math.abs(y - ySuelo(it.x * W)) < E * 3) { est.suelo.splice(i, 1); return { tipo: "item", it: it }; }
+      if (Math.abs(x - it.x * W) < E * 5 && Math.abs(y - ySuelo()) < E * 3) { est.suelo.splice(i, 1); return { tipo: "item", it: it }; }
     }
     for (i = est.munecos.length - 1; i >= 0; i--) {
       m = est.munecos[i];
@@ -353,10 +460,6 @@
       else if (b.bufanda != null && h > l - 2) pieza = { t: "bufanda", v: b.bufanda, q: function () { b.bufanda = null; } };
       else if (b.botones && ax < 1.2) pieza = { t: "botones", q: function () { b.botones = false; } };
       return { tipo: "tocar", m: m, pieza: pieza, arriba: k === n - 1 };
-    }
-    if (y > H - altura(x) - 8) {
-      if (est.nieve < 8) { decir("Espera a que caiga más nieve", "Wait for more snow"); return null; }
-      return { tipo: "bola", tam: 0, rueda: 0, bola: {}, nueva: true };
     }
     return null;
   }
@@ -397,13 +500,11 @@
         else decir("Primero haz un muñeco", "Build a snowman first");
       } else if (!m || !poner(a.it, m, a.x, a.y)) alSuelo(a.it, a.x);
     } else if (a.tam >= 0.5) {
-      var usada = true;
       if (m && m.guardado && m.bolas.length >= MAX_BOLAS) { decir("Tu muñeco guardado ya no admite más bolas", "Your saved snowman is full"); dibujar(); return; }
-      if (m && m.bolas.length >= MAX_BOLAS) { if (a.nueva) est.nieve -= COSTO; dibujar(); romper(m); guardar(); return; }
+      if (m && m.bolas.length >= MAX_BOLAS) { dibujar(); romper(m); guardar(); return; }
       if (m) m.bolas.push(a.bola);
       else if (est.munecos.length < MAX) est.munecos.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), x: Math.min(0.94, Math.max(0.06, a.x / W)), g: 0, bolas: [a.bola] });
-      else { usada = false; decir("Máximo 4 muñecos", "4 snowmen max"); }
-      if (usada && a.nueva) { est.nieve = Math.max(4, est.nieve - COSTO); hoyos.push({ x: a.x0, p: est.nieve * 0.7 }); }
+      else decir("Máximo 4 muñecos", "4 snowmen max");
     }
     guardar(); dibujar();
   }
@@ -468,7 +569,7 @@
     });
     panel.prepend(acciones);
     var reset = document.createElement("button"); reset.type = "button"; reset.className = "xmas-reinicio";
-    reset.addEventListener("click", function () { var quedan = mios(), dueno = est.dueno, sync = est.sync; est = inicial(); est.munecos = quedan; est.dueno = dueno; est.sync = sync; hoyos = []; guardar(); dibujar(); });
+    reset.addEventListener("click", function () { var quedan = mios(), dueno = est.dueno, sync = est.sync; est = inicial(); est.munecos = quedan; est.dueno = dueno; est.sync = sync; carga_ = 0; caen = []; nieveBtn = new WeakMap(); guardar(); dibujar(); });
     var nombrar = document.createElement("button"); nombrar.type = "button"; nombrar.className = "xmas-reinicio";
     nombrar.addEventListener("click", function () {
       var m = est.munecos[est.munecos.length - 1];
@@ -521,12 +622,17 @@
     document.addEventListener("authchange", function (e) { if (e.detail.user) entrar(); else salir(); });
     if (A() && A().user()) entrar();
 
-    setInterval(function () { // vuelve a nevar: sube el nivel y se rellenan los hoyos
-      if (document.hidden || apagado() || (est.nieve >= 46 && !hoyos.length)) return;
-      est.nieve = Math.min(46, est.nieve + 1);
-      hoyos.forEach(function (o) { o.p -= 2; }); hoyos = hoyos.filter(function (o) { return o.p > 0; });
-      guardar(); dibujar();
-    }, 1500);
+    setInterval(nevar, 450);
+    addEventListener("scroll", pedir, { passive: true, capture: true });
+    new MutationObserver(pedir).observe(html, { attributes: true, attributeFilter: ["class"] });
+    function seguir(e) {
+      puntero = { x: e.clientX, y: e.clientY };
+      if (!mano && !apagado()) barrer(e.clientX, e.clientY);
+      pedir();
+    }
+    addEventListener("pointermove", seguir, { passive: true });
+    addEventListener("pointerdown", seguir, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { puntero = null; pedir(); });
     addEventListener("pointerdown", function (e) {
       comerClick = false;
       tocada = !e.button && puede(e.target) && etiquetaEn(e.clientX, e.clientY);

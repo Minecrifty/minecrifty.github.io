@@ -5,6 +5,34 @@
   var grid = document.getElementById("sk-grid"), msg = document.getElementById("sk-msg"), login = document.getElementById("sk-login");
   if (!A || !C || !grid) return;
   var loadedFor = null;
+  var box_ = document.getElementById("sk-sort-box"), sort = document.getElementById("sk-sort");
+  var cards = []; // en el orden en que llegan: del más reciente al más antiguo
+
+  // nametag y usuario se comparan sin distinguir mayúsculas ni acentos; quien no tiene nametag va al final
+  function texto(a, b) { return a.localeCompare(b, "es", { sensitivity: "base", numeric: true }); }
+  function porNametag(a, b, dir) {
+    var x = a.row.gamertag, y = b.row.gamertag;
+    if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
+    return texto(x, y) * dir;
+  }
+  var ORDEN = {
+    nuevos: function (a, b) { return a.i - b.i; },
+    viejos: function (a, b) { return b.i - a.i; },
+    nametag: function (a, b) { return porNametag(a, b, 1); },
+    "nametag-z": function (a, b) { return porNametag(a, b, -1); },
+    usuario: function (a, b) { return texto(a.row.username || "", b.row.username || ""); },
+    conskin: function (a, b) { return !!b.row.skin_url - !!a.row.skin_url || a.i - b.i; },
+    sinskin: function (a, b) { return !!a.row.skin_url - !!b.row.skin_url || a.i - b.i; }
+  };
+  function ordenar() {
+    cards.slice().sort(ORDEN[sort.value] || ORDEN.nuevos).forEach(function (c) { grid.appendChild(c.box); });
+  }
+  try { var guardado = localStorage.getItem("skOrden"); if (ORDEN[guardado]) sort.value = guardado; } catch (e) {}
+  sort.addEventListener("change", function () {
+    try { localStorage.setItem("skOrden", sort.value); } catch (e) {}
+    ordenar();
+  });
+  function vaciar() { grid.textContent = ""; cards = []; box_.hidden = true; }
 
   function status(text, askLogin) {
     msg.textContent = text;
@@ -86,6 +114,7 @@
     btn.disabled = true;
     box.appendChild(btn);
     grid.appendChild(box);
+    cards.push({ box: box, row: row, i: cards.length });
     if (!row.skin_url) return;
 
     // Se descarga el archivo original una vez: sirve para el modelo y para el botón
@@ -114,12 +143,12 @@
     var user = A.user();
     if (!user) {
       loadedFor = null;
-      grid.textContent = "";
+      vaciar();
       return status("Inicia sesión con tu cuenta de administrador.", true);
     }
     if (loadedFor === user.id) return;
     var uid = loadedFor = user.id;
-    grid.textContent = "";
+    vaciar();
     status("Cargando…");
     A.client().rpc("es_admin").then(function (res) {
       if (res.error) throw res.error;
@@ -127,8 +156,10 @@
       return A.client().rpc("admin_skins").then(function (r) {
         if (r.error) throw r.error;
         if (!A.user() || A.user().id !== uid) return;
-        grid.textContent = "";
+        vaciar();
         r.data.forEach(card);
+        ordenar();
+        box_.hidden = !r.data.length;
         status(r.data.length === 1 ? "1 jugador" : r.data.length + " jugadores");
       });
     }).catch(function () {
