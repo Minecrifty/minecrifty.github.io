@@ -117,9 +117,13 @@
     document.body.appendChild(cv);
     if (noche) { murcielagos(cv); return; }
     var ctx = cv.getContext("2d"), flakes = [], w = 0, h = 0, last = 0;
+    // copos de la textura de nieve de Minecraft (textures/environment/weather.png, de Mojang/bedrock-samples)
+    var tex = new Image();
+    tex.src = assets + "img/environment/weather.png";
+    var COPOS = [[0, 0], [4, 0]];   // esquina de cada copo de 3×3 px dentro de la textura
     function make(anywhere) {
-      var size = 2 + Math.floor(Math.random() * 3);   // copos cuadrados, estilo Minecraft
-      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -size, s: size, v: 14 + size * 9, p: Math.random() * 6.3 };
+      var escala = 2 + Math.floor(Math.random() * 3), s = escala * 3;
+      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -s, s: s, c: COPOS[Math.floor(Math.random() * COPOS.length)], v: 14 + escala * 9, p: Math.random() * 6.3 };
     }
     function resize() {
       var mismoAncho = w === window.innerWidth;
@@ -133,13 +137,13 @@
       if (html.classList.contains("sin-efectos") || now - last < 30) { requestAnimationFrame(frame); return; }
       var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#fff";
+      ctx.imageSmoothingEnabled = false;
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.y += f.v * dt; f.p += dt; f.x += Math.sin(f.p) * 12 * dt;
         if (f.y > h) f = flakes[i] = make(false);
-        ctx.globalAlpha = 0.25 + f.s * 0.12;
-        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s);
+        ctx.globalAlpha = 0.35 + f.s * 0.05;
+        if (tex.complete) ctx.drawImage(tex, f.c[0], f.c[1], 3, 3, Math.round(f.x), Math.round(f.y), f.s, f.s);
       }
       requestAnimationFrame(frame);
     }
@@ -156,10 +160,6 @@
       var ar = document.createElement("script");
       ar.src = assets + "js/halloween/arana.js?v=1";
       document.body.appendChild(ar);
-    } else {                       // muñeco de nieve
-      var sc = document.createElement("script");
-      sc.src = assets + "js/navidad/nieve.js?v=7";
-      document.body.appendChild(sc);
     }
     snow();
     var wave = document.querySelector(".hero-art .wave");
