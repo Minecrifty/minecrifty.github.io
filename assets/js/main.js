@@ -370,7 +370,7 @@
       var frag = document.createDocumentFragment();
       Array.prototype.slice.call(rows, 0, 6).forEach(function (row) {
         var href = row.getAttribute("href");
-        var link = row.tagName === "A" ? row : row.querySelector("a[href]:not(.ev-register)");
+        var link = row.tagName === "A" ? row : Array.prototype.filter.call(row.querySelectorAll("a[href]:not(.ev-register)"), function (x) { return !x.closest(".ev-more"); })[0];
         if (!href && link) href = link.getAttribute("href");
         var more = row.querySelector(".ev-more");
         var slide = el(href ? "a" : "article", "slide" + (href ? " is-link" : "") + (more ? " ev-slide" : ""));
