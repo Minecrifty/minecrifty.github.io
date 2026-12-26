@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "X9_SREN6Ikc",
+      "title": "Si pasa #minecraft #viral #bestminecraftclips #memes #humor #funny #fyp #shorts #viralvideo",
+      "published": "2026-12-26"
+    },
+    {
       "id": "GAwdW-trbx8",
       "title": "El vale mas #minecraft #bestminecraftclips #viral #memes #humor #shorts #fyp #funny #viralvideo",
       "published": "2026-12-25"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "diA5XTAKzjo",
       "title": "Lealtad #minecraft #viral #bestminecraftclips #humor #shorts #memes #viralvideo",
       "published": "2026-12-08"
-    },
-    {
-      "id": "HPOaCrRhbcw",
-      "title": "Cual es? #minecraft #viral #bestminecraftclips #minecraftmemes #humor #fyp #funny #memes #shorts",
-      "published": "2026-12-05"
     }
   ]
 };
