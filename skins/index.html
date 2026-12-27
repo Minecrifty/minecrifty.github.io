@@ -17,9 +17,10 @@
 <script>document.documentElement.classList.add("js")</script>
 <style>
   .sk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:1rem; }
-  .sk-card { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1rem .75rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+  .sk-card { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1rem .75rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); content-visibility:auto; contain-intrinsic-size:auto 340px; }
   .sk-card:hover { border-color:var(--accent); }
-  .sk-stage { --u:6px; --ry:24deg; position:relative; width:100%; height:220px; perspective:900px; cursor:grab; touch-action:pan-y; }
+  .sk-stage { display:flex; justify-content:center; width:100%; height:220px; cursor:grab; touch-action:pan-y; }
+  .sk-stage canvas { width:132px; height:220px; }
   .sk-stage:active { cursor:grabbing; }
   .sk-card .sk-name { line-height:1.3; letter-spacing:0; max-width:100%; margin:0; overflow-wrap:anywhere; text-align:center; font-size:1rem; }
   .sk-user { margin:-.6rem 0 0; color:var(--muted); font-size:.78rem; overflow-wrap:anywhere; text-align:center; }
@@ -108,7 +109,7 @@
 <script src="../assets/js/char.js?v=32"></script>
 <script src="../assets/js/auth.js?v=33"></script>
 <script src="../assets/js/profile.js?v=30"></script>
-<script src="../assets/js/skins.js?v=2"></script>
+<script src="../assets/js/skins.js?v=3"></script>
 <script src="../assets/js/halloween/susto.js?v=3"></script>
 </body>
 </html>
