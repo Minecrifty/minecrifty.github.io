@@ -31,6 +31,18 @@
     if (dict.es && dict.es[key] != null) return dict.es[key];
     return key;
   }
+  // Supabase exige un correo por cuenta: las que se crean sin correo usan uno interno que no existe y nunca se muestra
+  var NO_MAIL = "@sin-correo.minecrifty.invalid";
+  function realEmail(u) {
+    var e = String((u && u.email) || "");
+    return e.slice(-NO_MAIL.length) === NO_MAIL ? "" : e;
+  }
+  function placeholderEmail() {
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (n) { return ("0" + n.toString(16)).slice(-2); }).join("") + NO_MAIL;
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -62,6 +74,12 @@
       '    <label class="auth-field"><span data-i18n="auth.password">Contraseña</span><input type="password" name="password" minlength="8" autocomplete="current-password" required></label>' +
       '    <button type="submit" class="btn btn-primary auth-submit"></button>' +
       '  </form>' +
+      '  <div class="auth-nomail" role="alertdialog" aria-labelledby="auth-nomail-title" aria-describedby="auth-nomail-text" hidden>' +
+      '    <h3 id="auth-nomail-title" data-i18n="auth.nomail.title">¿Seguro que no quieres usar correo?</h3>' +
+      '    <p id="auth-nomail-text" data-i18n="auth.nomail.text">Sin correo no hay forma de recuperar tu contraseña si la pierdes o se te olvida.</p>' +
+      '    <button type="button" class="btn btn-primary auth-submit" data-nomail="back" data-i18n="auth.nomail.back">Poner un correo</button>' +
+      '    <button type="button" class="auth-link" data-nomail="ok" data-i18n="auth.nomail.ok">Continuar sin correo</button>' +
+      '  </div>' +
       '  <button type="button" class="auth-link" data-auth-forgot data-only="login" data-i18n="auth.forgot">¿Olvidaste tu contraseña?</button>' +
       '  <div class="auth-or mono" data-only="login signup"><span data-i18n="auth.or">o</span></div>' +
       '  <button type="button" class="auth-google" data-auth-google data-only="login signup"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.5-2.5A8.6 8.6 0 0 0 9 .4 8.6 8.6 0 0 0 1.4 5l2.9 2.3C5 5.1 6.9 3.6 9 3.6z"/><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.1-.2-1.6H9v3.1h4.8a4.1 4.1 0 0 1-1.8 2.7l2.8 2.2c1.7-1.5 2.8-3.8 2.8-6.4z"/><path fill="#FBBC05" d="M4.3 10.7a5.2 5.2 0 0 1 0-3.4L1.4 5a8.6 8.6 0 0 0 0 7.9l2.9-2.2z"/><path fill="#34A853" d="M9 17.6c2.3 0 4.2-.8 5.6-2.1l-2.8-2.2c-.8.5-1.7.8-2.8.8-2.1 0-3.9-1.4-4.7-3.3L1.4 12.9A8.6 8.6 0 0 0 9 17.6z"/></svg><span data-i18n="auth.google">Continuar con Google</span></button>' +
@@ -75,6 +93,15 @@
       if (tab) return setMode(tab.getAttribute("data-auth-tab"));
       if (e.target.closest("[data-auth-google]")) return googleSignIn();
       if (e.target.closest("[data-auth-forgot]")) return forgot();
+      var nomail = e.target.closest("[data-nomail]");
+      if (nomail) {
+        var ok = nomail.getAttribute("data-nomail") === "ok";
+        askNoMail(false);
+        var f2 = modal.querySelector("form");
+        if (ok) { noMailAccepted = true; f2.requestSubmit ? f2.requestSubmit() : f2.querySelector(".auth-submit").click(); noMailAccepted = false; }
+        else f2.email.focus();
+        return;
+      }
       if (e.target.closest("[data-signup-skin]")) return modal.querySelector("[data-signup-skin-input]").click();
     });
     modal.querySelector("[data-signup-skin-input]").addEventListener("change", function (e) {
@@ -119,9 +146,9 @@
     });
     var titles = { login: "auth.title.login", signup: "auth.title.signup", recover: "auth.title.recover" };
     var submits = { login: "auth.login", signup: "auth.signup", recover: "auth.recover.save" };
-    modal.querySelector("[data-email-label]").textContent = t(mode === "login" ? "auth.identifier" : "auth.email");
+    modal.querySelector("[data-email-label]").textContent = t(mode === "login" ? "auth.identifier" : mode === "signup" ? "auth.email.optional" : "auth.email");
     modal.querySelector(".auth-title").textContent = t(titles[mode]);
-    modal.querySelector(".auth-submit").textContent = t(submits[mode]);
+    modal.querySelector("form .auth-submit").textContent = t(submits[mode]);
   }
 
   function setMode(m) {
@@ -135,9 +162,23 @@
     var idField = modal.querySelector('[name="email"]');
     idField.type = m === "login" ? "text" : "email";
     idField.autocomplete = m === "login" ? "username" : "email";
+    idField.required = m === "login";
     modal.querySelector(".auth-form").setAttribute("data-mode", m);
     showMsg("");
+    askNoMail(false);
     applyModalText();
+  }
+
+  // Aviso previo a crear una cuenta sin correo: tapa el formulario (sin borrarlo) hasta que se elija una opción
+  var noMailAccepted = false;
+  function askNoMail(on) {
+    var box = modal.querySelector(".auth-nomail");
+    if (!on && box.hidden) return;
+    box.hidden = !on;
+    modal.querySelectorAll(".auth-tabs, .auth-title, .auth-form, .auth-or, .auth-google").forEach(function (n) {
+      n.style.display = on ? "none" : "";
+    });
+    if (on) box.querySelector('[data-nomail="back"]').focus();
   }
 
   function showMsg(text, kind) {
@@ -166,6 +207,7 @@
   function closeModal() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    askNoMail(false);
     document.documentElement.classList.remove("auth-open");
     if (window.MCChar) MCChar.reset();
     modal.querySelector("form").reset();
@@ -268,6 +310,7 @@
     var map = {
       invalid_credentials: "auth.err.credential",
       username_taken: "auth.err.usernametaken",
+      nomail_unavailable: "auth.err.nomail",
       user_already_exists: "auth.err.inuse",
       email_exists: "auth.err.inuse",
       weak_password: "auth.err.weak",
@@ -438,16 +481,23 @@
       });
     }
 
-    // Registro: nombre de usuario y correo son obligatorios
+    // Registro: el nombre de usuario es obligatorio; el correo es opcional
     if (!name || Array.from(name).length > 32 || name.indexOf("@") >= 0) return showMsg(t("auth.err.username"), "error");
     var gamertag = f.gamertag.value.trim();
     if (!GAMERTAG_RE.test(gamertag)) return showMsg(t("auth.err.gamertag"), "error");
     if (!signupSkin) return showMsg(t("auth.err.skin"), "error");
-    if (!emailOk) return showMsg(t("auth.err.email"), "error");
+    if (email && !emailOk) return showMsg(t("auth.err.email"), "error");
     if (pass.length < 8) return showMsg(t("auth.err.weak"), "error");
+    var noMail = !email;
+    if (noMail && !noMailAccepted) return askNoMail(true);
+    if (noMail) email = placeholderEmail();
 
     run(function () {
-      return usernameFree(name).then(function (free) {
+      // Sin correo hace falta supabase/sin-correo.sql: se comprueba antes para no dejar cuentas a medias
+      var ready = noMail
+        ? client.rpc("sin_correo_listo").then(function (res) { if (res.error || res.data !== true) throw { code: "nomail_unavailable" }; })
+        : Promise.resolve();
+      return ready.then(function () { return usernameFree(name); }).then(function (free) {
         if (!free) throw { code: "username_taken" };
         return client.auth.signUp({
           email: email,
@@ -459,6 +509,8 @@
         // Con la confirmación por correo activada, un correo ya registrado devuelve un usuario sin identidades
         if (d.user && d.user.identities && d.user.identities.length === 0) throw { code: "user_already_exists" };
         if (d.session) return finishSignup().then(celebrateAndClose);
+        // Sin correo no hay nada que confirmar: se entra directamente
+        if (noMail) return client.auth.signInWithPassword({ email: email, password: pass }).then(check).then(celebrateAndClose);
         stashSkin(email).then(function () { showMsg(t("auth.confirm.sent"), "ok"); });
       });
     });
@@ -500,7 +552,7 @@
     if (profile && profile.username) return profile.username;
     if (user) {
       var m = user.user_metadata || {};
-      return m.username || m.full_name || m.name || (user.email || "").split("@")[0] || "?";
+      return m.username || m.full_name || m.name || realEmail(user).split("@")[0] || "?";
     }
     return (hint && hint.n) || "?";
   }
@@ -595,7 +647,7 @@
     var url = (profile && profile.avatar_url) || (!user && !resolved && hint && hint.a) || "";
     paintAvatar(menu.querySelector(".avatar"), name, url);
     menu.querySelector(".user-pop-name").textContent = name;
-    menu.querySelector(".user-pop-email").textContent = (user && user.email) || "";
+    menu.querySelector(".user-pop-email").textContent = realEmail(user);
     menu.querySelector('[data-user="skins"]').hidden = !(user && admin);
     if (!active) togglePop(false);
   }
@@ -661,6 +713,7 @@
     user: function () { return user; },
     profile: function () { return profile; },
     displayName: displayName,
+    realEmail: realEmail,
     initial: initial,
     paintAvatar: paintAvatar,
     setProfile: function (p) { profile = p; saveHint(); renderUser(); },

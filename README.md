@@ -104,7 +104,8 @@ Ese archivo lo genera `tools/update_videos.py` (sin claves ni servicios de pago)
 
 ## Iniciar sesión con usuario o correo
 
-El campo de acceso acepta nombre de usuario **o** correo; el registro pide ambos. Para que funcione con usuario hay que ejecutar
+El campo de acceso acepta nombre de usuario **o** correo; en el registro el correo es opcional (con aviso de que sin él no se puede
+recuperar la contraseña). Para permitir cuentas sin correo ejecuta una vez `supabase/sin-correo.sql`. Para que funcione con usuario hay que ejecutar
 `supabase/setup.sql` completo en Supabase → SQL Editor (se puede repetir sin problema). Ahí se crean los nombres únicos y las
 funciones `username_available` y `login_email`. Tras 8 intentos fallidos con un mismo usuario se bloquea 10 minutos (por correo
 siempre se puede entrar).

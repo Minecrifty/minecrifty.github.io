@@ -182,7 +182,8 @@
   function fill() {
     var p = profile(), u = A.user();
     form.username.value = p.username || A.displayName();
-    form.email.value = (u && u.email) || "";
+    form.email.value = A.realEmail(u);
+    form.email.placeholder = t("profile.email.none");
     form.gamertag.value = p.bedrock_gamertag || ((u && u.user_metadata) || {}).gamertag || "";
     paintPhoto();
     if (st.skinImg) drawSkin(st.skinImg);
