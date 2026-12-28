@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "bgaKlYcWxuM",
+      "title": "😢 #minecraft # #bestminecraftclips #viral #memes #fyp #humor #funny #shorts #viralvideo",
+      "published": "2026-12-28"
+    },
+    {
       "id": "WwMcaBsC6hQ",
       "title": "Me proyecto #minecraft #bestminecraftclips #viral #memes #humor #funny #fyp #shorts #viralvideo",
       "published": "2026-12-27"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "637H9beLirY",
       "title": "Yo #minecraft #bestminecraftclips #viral #shorts #memes #viralvideo",
       "published": "2026-12-11"
-    },
-    {
-      "id": "De3He6ZMJ7g",
-      "title": "Caiga de Pluma IV #minecraft #viral #bestminecraftclips #humor #shorts #viralvideo #memes",
-      "published": "2026-12-10"
     }
   ]
 };
