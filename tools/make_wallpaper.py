@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Genera el wallpaper de estadísticas del canal (PNG 1290x2796, iPhone 15 Pro Max).
+"""Genera los wallpapers de estadísticas del canal:
+  OUT.png       1290x2796  (iPhone 15 Pro Max)
+  OUT-mac.png   2560x1664  (MacBook Air 13" M5)
 
 Muestra solo números, sin etiquetas, en este orden:
   1) suscriptores   2) vistas totales   3) vistas del último video   4) subs que faltan para la meta
@@ -245,24 +247,37 @@ def chart(pts):
     return layer.resize((CHART_W, CHART_H), Image.LANCZOS)
 
 
-def render(numbers, out, hist=None):
-    img = Image.new("RGB", (W, H), BG)
+# MacBook Air 13": horizontal. Deja libre arriba (reloj y muesca) y abajo (contraseña y Dock)
+MAC_W, MAC_H = 2560, 1664
+MAC_NUM_Y = 600            # fila de números
+MAC_CHART_TOP = 850        # gráficas, una al lado de la otra
+MAC_CHART_GAP = 140
+
+
+def render(numbers, out, hist=None, mac=False):
+    W_, H_ = (MAC_W, MAC_H) if mac else (W, H)
+    y_num = MAC_NUM_Y if mac else Y_OFFSET
+    img = Image.new("RGB", (W_, H_), BG)
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
     texts = [fmt(n) for n in numbers]
     widths = [tracked_width(d, t, font, TRACKING) for t in texts]
     total = sum(widths) + GAP * (len(texts) - 1)
-    x = (W - total) / 2
+    x = (W_ - total) / 2
     lfont = ImageFont.truetype(FONT_PATH, LABEL_SIZE)
     for t, w, lab in zip(texts, widths, LABELS):
-        draw_text_tracked(d, (x, Y_OFFSET), t, font, FG, TRACKING)
+        draw_text_tracked(d, (x, y_num), t, font, FG, TRACKING)
         lw = tracked_width(d, lab, lfont, 3)
-        draw_text_tracked(d, (x + (w - lw) / 2, Y_OFFSET + FONT_SIZE + 22), lab, lfont, LABEL_FG, 3)
+        draw_text_tracked(d, (x + (w - lw) / 2, y_num + FONT_SIZE + 22), lab, lfont, LABEL_FG, 3)
         x += w + GAP
     if hist is not None:
         for n, key in enumerate(("subs", "views")):
             c = chart(series(hist, key))
-            cx, cy = (W - CHART_W) // 2, CHART_TOP + n * (CHART_H + CHART_GAP)
+            if mac:
+                cx = (W_ - 2 * CHART_W - MAC_CHART_GAP) // 2 + n * (CHART_W + MAC_CHART_GAP)
+                cy = MAC_CHART_TOP
+            else:
+                cx, cy = (W_ - CHART_W) // 2, CHART_TOP + n * (CHART_H + CHART_GAP)
             img.paste(c, (cx, cy), c)
             draw_text_tracked(d, (cx + 14, cy - 40), CHART_LABELS[n] + "  %dD" % WINDOW_DAYS, lfont, LABEL_FG, 3)
     img.save(out, "PNG", optimize=True)
@@ -291,6 +306,8 @@ def main():
             json.dump(hist, f, indent=0)
     missing = max(GOAL - subs, 0)
     render([subs, views, last, missing], out, hist)
+    base, ext = os.path.splitext(out)
+    render([subs, views, last, missing], base + "-mac" + ext, hist, mac=True)
     print("OK", subs, views, last, missing)
 
 

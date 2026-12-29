@@ -14,6 +14,12 @@
   main { max-width:880px; margin:0 auto; padding:32px 16px 64px; display:grid; gap:32px; grid-template-columns:minmax(0,300px) minmax(0,1fr); align-items:start; }
   @media (max-width:720px){ main{ grid-template-columns:1fr; } .shot{ max-width:280px; margin:0 auto; } }
   .shot img { width:100%; display:block; border-radius:28px; border:1px solid var(--line); background:#000; aspect-ratio:1290/2796; }
+  .tabs { grid-column:1/-1; display:flex; gap:8px; }
+  .tabs button { background:#111114; border:1px solid var(--line); color:var(--mute); }
+  .tabs button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  main.mac { grid-template-columns:1fr; }
+  .mac .shot { max-width:none; margin:0; }
+  .mac .shot img { border-radius:14px; aspect-ratio:2560/1664; }
   h1 { font-size:15px; font-weight:500; margin:0 0 4px; letter-spacing:.04em; }
   p { margin:0 0 12px; color:var(--mute); }
   .row { display:flex; gap:8px; margin:12px 0 24px; }
@@ -26,6 +32,10 @@
 </head>
 <body>
 <main>
+  <div class="tabs">
+    <button type="button" data-device="mac">MacBook</button>
+    <button type="button" data-device="iphone">iPhone</button>
+  </div>
   <div class="shot"><img id="img" alt=""></div>
   <div>
     <h1>·</h1>
@@ -34,11 +44,17 @@
       <input id="url" readonly>
       <button id="copy" type="button">Copiar enlace</button>
     </div>
-    <ol>
+    <ol data-for="iphone">
       <li>Atajos → <b>Automatización</b> → <b>+</b> → <b>Hora del día</b> (elige una hora, “Repetir: a diario”, “Ejecutar inmediatamente”).</li>
       <li>Acción 1: <b>Obtener contenido de URL</b> → pega el enlace de arriba.</li>
       <li>Acción 2: <b>Establecer fondo de pantalla</b> → imagen = resultado anterior, solo <b>pantalla de bloqueo</b>, y desactiva <b>Mostrar vista previa</b>.</li>
       <li>Para más de una actualización al día, duplica la automatización con otras horas.</li>
+    </ol>
+    <ol data-for="mac">
+      <li>Abre <b>Atajos</b> → <b>Automatización</b> (barra lateral) → nueva automatización → <b>Hora del día</b> (“a diario”, “Ejecutar inmediatamente”).</li>
+      <li>Acción 1: <b>Obtener contenido de URL</b> → pega el enlace de arriba.</li>
+      <li>Acción 2: <b>Establecer fondo de pantalla</b> → imagen = resultado anterior.</li>
+      <li>Para más de una actualización al día, añade otras automatizaciones con otras horas.</li>
     </ol>
     <p style="margin-top:20px"><small>Si la imagen aparece rota, aún no corre el workflow: GitHub → Actions → “Actualizar wallpaper” → Run workflow.</small></p>
   </div>
@@ -46,10 +62,20 @@
 <script>
   // Cambia solo esto si el repositorio se llama distinto.
   var REPO = "Minecrifty/minecrifty.github.io";
-  var FILE = "w-fd180ba848b862af.png";
-  var url  = "https://raw.githubusercontent.com/" + REPO + "/wallpaper/" + FILE;
-  document.getElementById("url").value = url;
-  document.getElementById("img").src = url + "?t=" + Date.now();
+  var FILES = { mac: "w-fd180ba848b862af-mac.png", iphone: "w-fd180ba848b862af.png" };
+  var url;
+  function show(device) {
+    url = "https://raw.githubusercontent.com/" + REPO + "/wallpaper/" + FILES[device];
+    document.getElementById("url").value = url;
+    document.getElementById("img").src = url + "?t=" + Date.now();
+    document.querySelector("main").className = device;
+    document.querySelectorAll("[data-for]").forEach(function (n) { n.hidden = n.getAttribute("data-for") !== device; });
+    document.querySelectorAll("[data-device]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-device") === device)); });
+  }
+  document.querySelectorAll("[data-device]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-device")); });
+  });
+  show(/iPhone|Android/.test(navigator.userAgent) ? "iphone" : "mac");
   document.getElementById("copy").addEventListener("click", function () {
     var b = this, i = document.getElementById("url");
     function ok(){ b.textContent = "Copiado"; setTimeout(function(){ b.textContent = "Copiar enlace"; }, 1500); }

@@ -118,7 +118,7 @@ contraseña y festejo) están en `assets/css/style.css`, sección "Personaje 3D 
 ## Wallpaper de estadísticas (zona oculta)
 
 Página oculta: `/w/fd180ba848b862af/` (con `noindex`, sin enlaces desde el sitio, fuera del sitemap y de robots.txt).
-La imagen la genera `tools/make_wallpaper.py` (PNG 1290×2796) y la publica `.github/workflows/wallpaper.yml` cada 30 min en la rama
+La imagen la genera `tools/make_wallpaper.py` (PNG 1290×2796 para iPhone y 2560×1664 para MacBook, con sufijo `-mac`) y la publica `.github/workflows/wallpaper.yml` cada 30 min en la rama
 `wallpaper` del repositorio (se reemplaza en cada ejecución, no ensucia `main`). Orden de los números, sin etiquetas:
 suscriptores · vistas totales · vistas del último video · subs que faltan para 100,000.
 
