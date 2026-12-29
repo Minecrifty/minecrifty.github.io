@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "TUgwte28_Yw",
+      "title": "Sin ideas… #minecraft # #bestminecraftclips #viral #memes #humor #fyp #funny #shorts #viralvideo",
+      "published": "2026-12-29"
+    },
+    {
       "id": "bgaKlYcWxuM",
       "title": "😢 #minecraft # #bestminecraftclips #viral #memes #fyp #humor #funny #shorts #viralvideo",
       "published": "2026-12-28"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "hFCFWMcbn9c",
       "title": "Sabes usarlas? #minecraft #minecrafttutorial #viral #memes #humor #fyp #shorts #viralvideo",
       "published": "2026-12-16"
-    },
-    {
-      "id": "637H9beLirY",
-      "title": "Yo #minecraft #bestminecraftclips #viral #shorts #memes #viralvideo",
-      "published": "2026-12-11"
     }
   ]
 };
