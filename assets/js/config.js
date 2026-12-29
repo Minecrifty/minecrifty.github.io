@@ -57,7 +57,7 @@ window.SITE_CONFIG = {
     "CriftyVerse...",
     "Haz jugado algun evento?",
     "Mente siempre en el futuro me la pela el crifty de ahora!",
-    "programando..."
+    "programando...",
     "Ya te uniste al discord?",
     "TicTacToe",
     "Quemados",
