@@ -21,7 +21,7 @@
   var lastFocus = null;
   var busy = false;
   var menu = null;
-  var admin = false;         // solo decide si se muestra "Skins" en el menú; el permiso real lo da Supabase
+  var admin = false;         // solo decide si se muestra "Skins" y "Progreso" en el menú; el permiso real lo da Supabase
   var BASE = document.currentScript.src.replace(/assets\/js\/auth\.js.*$/, "");
 
   function lang() { return (document.documentElement.lang || "es").indexOf("en") === 0 ? "en" : "es"; }
@@ -586,6 +586,7 @@
       '  <div class="user-pop-head"><strong class="user-pop-name"></strong><small class="user-pop-email"></small></div>' +
       '  <button type="button" role="menuitem" data-user="profile" data-i18n="user.profile">Perfil</button>' +
       '  <button type="button" role="menuitem" data-user="skins" hidden>Skins</button>' +
+      '  <button type="button" role="menuitem" data-user="progreso" hidden>Progreso de CriftyVerse</button>' +
       '  <button type="button" role="menuitem" data-user="logout" data-i18n="auth.logout">Cerrar sesión</button>' +
       '</div>';
     bar.insertBefore(menu, bar.querySelector(".nav-toggle"));
@@ -598,6 +599,7 @@
       togglePop(false);
       if (b.getAttribute("data-user") === "logout") signOut();
       else if (b.getAttribute("data-user") === "skins") location.href = BASE + "skins/";
+      else if (b.getAttribute("data-user") === "progreso") location.href = BASE + "progreso/";
       else if (window.MCProfile) window.MCProfile.open();
     });
     document.addEventListener("click", function (e) { if (menu && !menu.contains(e.target)) togglePop(false); });
@@ -649,6 +651,7 @@
     menu.querySelector(".user-pop-name").textContent = name;
     menu.querySelector(".user-pop-email").textContent = realEmail(user);
     menu.querySelector('[data-user="skins"]').hidden = !(user && admin);
+    menu.querySelector('[data-user="progreso"]').hidden = !(user && admin);
     if (!active) togglePop(false);
   }
 

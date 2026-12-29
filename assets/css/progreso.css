@@ -1,0 +1,48 @@
+/* Progreso de CriftyVerse (/progreso/) */
+.pg { max-width: 880px; }
+.pg-gate { display: flex; flex-direction: column; align-items: center; gap: 1rem; min-height: 40vh; justify-content: center; text-align: center; color: var(--muted); }
+
+.pg-hero { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 16px; padding: clamp(1.25rem, 4vw, 2.5rem); background: #1b0a1c; }
+.pg-hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("../img/crifty-verse.webp") center / cover; }
+.pg-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16,16,20,.82), rgba(16,16,20,.93)); }
+.pg-hero h1 { font-size: clamp(1.35rem, 3.5vw, 2rem); }
+.pg-pct { margin: .5rem 0 0; font-size: clamp(4.5rem, 20vw, 9rem); font-weight: 900; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 40px var(--accent-glow); }
+.pg-pct small { font-size: .42em; color: var(--accent-text); margin-left: .05em; }
+.pg-count { margin: .25rem 0 1.25rem; color: var(--muted); font-size: 1.05rem; }
+.pg-bar { height: clamp(26px, 5vw, 36px); border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line-strong); overflow: hidden; }
+.pg-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-deep), var(--accent) 60%, #ec4fc0); box-shadow: 0 0 24px var(--accent-glow); transition: width .6s var(--ease); }
+.pg-done { margin-top: 1rem; font-weight: 800; color: var(--accent-text); }
+.pg-hero.is-complete { border-color: var(--accent); box-shadow: 0 0 45px var(--accent-glow); }
+
+.pg-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; margin: .75rem 0; color: var(--muted); font-size: .9rem; }
+.pg-status.is-error { color: #ff9a9a; }
+
+.pg-cat { border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: 12px; background: var(--surface); margin-bottom: .75rem; overflow: hidden; }
+.pg-cat.is-complete { border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+.pg-cat summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .25rem .75rem; padding: 1rem 1.1rem; cursor: pointer; list-style: none; }
+.pg-cat summary::-webkit-details-marker { display: none; }
+.pg-cat summary::before { content: "▸"; color: var(--accent-text); transition: transform .2s var(--ease); }
+.pg-cat[open] summary::before { transform: rotate(90deg); }
+.pg-cat h2 { font-size: 1.08rem; letter-spacing: -.01em; line-height: 1.3; }
+.pg-badge { font-family: var(--mono); font-size: .78rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.pg-cat.is-complete .pg-badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pg-mini { grid-column: 2 / -1; height: 5px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
+.pg-mini i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+
+.pg-list { list-style: none; margin: 0; padding: 0 .5rem .6rem; border-top: 1px solid var(--line); }
+.pg-item { display: flex; align-items: center; gap: .85rem; min-height: 48px; padding: .6rem; border-radius: 8px; cursor: pointer; }
+.pg-item:hover { background: var(--surface-2); }
+.pg-item input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pg-item input:checked + span { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--accent); }
+.pg-item.is-saving::after { content: "guardando…"; margin-left: auto; font-size: .75rem; color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) { .pg-fill, .pg-mini i, .pg-cat summary::before { transition: none; } }
+
+/* La sección siempre usa el magenta de Minecrifty, también con los temas de temporada */
+.pg {
+  --accent: #be1b8d;
+  --accent-text: color-mix(in srgb, #be1b8d 55%, #fff);
+  --accent-soft: color-mix(in srgb, #be1b8d 14%, transparent);
+  --accent-deep: color-mix(in srgb, #be1b8d 45%, #000);
+  --accent-glow: color-mix(in srgb, #be1b8d 40%, transparent);
+}

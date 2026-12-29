@@ -138,3 +138,16 @@ usa la foto diaria. Analytics suele tener 1–2 días de retraso. La app de Goog
 
 Página `/skins/`: nametags y skins en 3D, con descarga como `nametag.png`. Ejecuta `supabase/admin.sql` una vez
 (pon ahí el correo de tu cuenta). Solo las cuentas de la tabla `admins` reciben datos y ven "Skins" en el menú de usuario.
+
+## Progreso de CriftyVerse
+
+Página `/progreso/`: checklist de objetivos del evento, compartido entre administradores. Ejecuta `supabase/progreso.sql` una vez
+(después de `setup.sql` y `admin.sql`). Para dar acceso a otra persona, con su cuenta ya creada:
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where lower(email) = lower('correo@ejemplo.com')
+on conflict do nothing;
+```
+
+Ese permiso también da acceso a la galería `/skins/`.
