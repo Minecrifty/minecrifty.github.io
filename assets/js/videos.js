@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "zh6J6Zw6cZQ",
+      "title": "pluma IV #minecraft #memes #humor #viral #fyp #shorts #viralvideo #bestminecraftclips #funny",
+      "published": "2026-12-30"
+    },
+    {
       "id": "TUgwte28_Yw",
       "title": "Sin ideas… #minecraft # #bestminecraftclips #viral #memes #humor #fyp #funny #shorts #viralvideo",
       "published": "2026-12-29"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "x7jH32Howug",
       "title": "Mejor nada #minecraft #viral #bestminecraftclips #memes #humor #fyp #viralvideo #shorts",
       "published": "2026-12-17"
-    },
-    {
-      "id": "hFCFWMcbn9c",
-      "title": "Sabes usarlas? #minecraft #minecrafttutorial #viral #memes #humor #fyp #shorts #viralvideo",
-      "published": "2026-12-16"
     }
   ]
 };
