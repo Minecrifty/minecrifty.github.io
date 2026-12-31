@@ -64,6 +64,11 @@ window.SITE_VIDEOS = {
   ],
   "shorts": [
     {
+      "id": "rwZ_y1wx-9Q",
+      "title": "soy ese 🔥 #minecraft #viral #bestminecraftclips #memes #humor #fyp #funny #shorts #viralvideo",
+      "published": "2026-12-31"
+    },
+    {
       "id": "zh6J6Zw6cZQ",
       "title": "pluma IV #minecraft #memes #humor #viral #fyp #shorts #viralvideo #bestminecraftclips #funny",
       "published": "2026-12-30"
@@ -117,11 +122,6 @@ window.SITE_VIDEOS = {
       "id": "3P91mwlfnhM",
       "title": "pobre bro #minecraft #bestminecraftclips #viral #memes #humor #shorts #fyp #viralvideo #minecraft",
       "published": "2026-12-18"
-    },
-    {
-      "id": "x7jH32Howug",
-      "title": "Mejor nada #minecraft #viral #bestminecraftclips #memes #humor #fyp #viralvideo #shorts",
-      "published": "2026-12-17"
     }
   ]
 };
